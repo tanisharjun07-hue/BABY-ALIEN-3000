@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mock Ch 3.1-3.5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: strict exam hall: calm, no hints until submit
+   IDEA: the NISM test-centre screen, with a question palette, timer, and mark-for-review
+   PICTURE: the live question panel with its numbered palette
+   COLOUR and TYPE: sky band, white, ink, orange for marked; Outfit + Inter
+   LAYOUT: top bar with timer, question left, palette right, result + review after submit */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8f1fa);--mute:light-dark(#4b5d73,#9fb3c8);--band:light-dark(#4fb3e8,#123252);--bandink:light-dark(#0b1d33,#eaf5ff);--card:light-dark(#f3f8fc,#112540);--line:light-dark(#d6e4ef,#24405f);--or:#ff7a1a;--good:light-dark(#11804a,#4fd18b);--bad:light-dark(#c2361b,#ff8a70);--sel:light-dark(#10223a,#e8f1fa)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.1;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(28px,4.4vw,44px)}h2{font-size:clamp(24px,3vw,32px)}h3{font-size:19px}
+.band{padding:clamp(22px,3.4vw,44px) max(5vw,16px)}.wrap{max-width:1180px;margin:auto}
+.top{background:var(--band);color:var(--bandink)}
+.top .row{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between}
+.timer{font:700 clamp(30px,5vw,44px)/1 Outfit,sans-serif;white-space:nowrap}
+.timer.low{color:light-dark(#8a1c00,#ffb38a)}
+.rules{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:14px}
+.rules span{background:light-dark(#ffffffcc,#0b1726aa);border-radius:999px;padding:6px 12px}
+.exam{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;align-items:start}
+.qbox{background:var(--card);border-radius:16px;padding:20px}
+.qn{font-size:14px;color:var(--mute);font-weight:600}
+.qt{font-size:18px;margin:6px 0 14px;white-space:pre-line}
+.opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;font:16px/1.45 Inter,sans-serif;padding:12px 14px;margin-bottom:8px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-height:48px}
+.opt b{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line);font-size:13px}
+.opt[aria-pressed=true]{border-color:var(--sel)}.opt[aria-pressed=true] b{background:var(--sel);color:var(--bg);border-color:var(--sel)}
+.opt.right{border-color:var(--good);background:light-dark(#e7f6ee,#0f2f22)}.opt.wrong{border-color:var(--bad);background:light-dark(#fdece8,#3a1912)}
+.nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+button.btn{font:600 15px Inter,sans-serif;border:0;border-radius:10px;padding:12px 16px;min-height:44px;cursor:pointer;background:var(--ink);color:var(--bg)}
+button.alt{background:var(--bg);color:var(--ink);border:1.5px solid var(--line)}
+button.mk[aria-pressed=true]{background:var(--or);color:#fff;border-color:var(--or)}
+button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.pal{background:var(--card);border-radius:16px;padding:16px}
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:10px 0}
+.grid button{min-height:44px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer}
+.grid .a{background:var(--ink);color:var(--bg);border-color:var(--ink)}.grid .m{border-color:var(--or);box-shadow:inset 0 -4px 0 var(--or)}.grid .c{outline:2px solid var(--or);outline-offset:1px}
+.grid .r{background:var(--good);border-color:var(--good);color:#fff}.grid .w{background:var(--bad);border-color:var(--bad);color:#fff}
+.legend{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.why{margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--bg);border-left:3px solid var(--or);font-size:15px}
+.res{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0 18px}
+.res div{background:var(--card);border-radius:12px;padding:12px}.res b{display:block;font:700 clamp(24px,4vw,34px)/1 Outfit,sans-serif}.res span{font-size:13px;color:var(--mute)}
+.verdict{font:600 20px Outfit,sans-serif}
+.hide{display:none!important}
+#hist td{padding:8px;border-top:1px solid var(--line);white-space:nowrap}
+.dlg{position:fixed;inset:0;background:#0008;display:grid;place-items:center;padding:16px;z-index:9}
+.dlg>div{background:var(--bg);border-radius:16px;padding:20px;max-width:420px}
+@media(max-width:820px){.exam{grid-template-columns:minmax(0,1fr)}.grid{grid-template-columns:repeat(8,minmax(0,1fr))}}
+@media(max-width:600px){.res{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+</style></head><body>
+
+<header class="band top"><div class="wrap row">
+  <div><a href="index.html" style="color:inherit;font-weight:600;display:inline-block;padding:8px 0;margin-bottom:6px">← All tests</a><h1>Mock test: Chapter 3.1–3.5</h1>
+  <div>Forwards, futures, contract specs, terminology, forwards vs futures · NISM Series VIII</div>
+  <div class="rules"><span>39 questions</span><span>47 minutes</span><span>+1 right</span><span>−0.25 wrong</span><span>Skip = 0</span><span>Answers shown only after submit</span></div></div>
+  <div><div style="font-size:13px">Time left</div><div class="timer" id="tm" aria-live="off">47:00</div></div>
+</div></header>
+
+<main class="band"><div class="wrap">
+  <section id="examView" class="exam">
+    <div class="qbox">
+      <div class="qn" id="qn"></div>
+      <div class="qt" id="qt"></div>
+      <div id="opts"></div>
+      <div id="why"></div>
+      <div class="nav">
+        <button class="btn alt" id="prev">Previous</button>
+        <button class="btn alt" id="clr">Clear answer</button>
+        <button class="btn alt mk" id="mk" aria-pressed="false">Mark for review</button>
+        <button class="btn" id="next">Save &amp; next</button>
+      </div>
+    </div>
+    <aside class="pal">
+      <h3>Question palette</h3>
+      <div class="grid" id="grid"></div>
+      <div class="legend" id="legend"><span>■ Dark = answered · orange line = marked for review · outline = current</span><span id="cnt"></span></div>
+      <div class="nav"><button class="btn" id="sub" style="width:100%">Submit test</button><button class="btn alt hide" id="again" style="width:100%">New attempt (shuffled)</button></div>
+    </aside>
+  </section>
+  <section id="resView" class="hide" style="margin-top:26px">
+    <h2>Result</h2>
+    <div class="verdict" id="verdict"></div>
+    <div class="res" id="res"></div>
+    <p>Tap any palette number to review that question with your answer, the correct answer and the reason. Green = right, red = wrong, plain = skipped.</p>
+  </section>
+  <section style="margin-top:30px">
+    <h2>Saved attempts</h2>
+    <p style="color:var(--mute);font-size:15px">Answers save automatically on this device and browser. A test in progress continues after a reload, with the timer where it stopped.</p>
+    <div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%"><thead><tr><th style="text-align:left;padding:8px">When</th><th style="text-align:left;padding:8px">Score</th><th style="text-align:left;padding:8px">%</th><th style="text-align:left;padding:8px">Right / wrong / skipped</th><th></th></tr></thead><tbody id="hist"></tbody></table></div>
+  </section>
+</div></main>
+<div class="dlg hide" id="dlg"><div><h3>Submit the test?</h3><p id="dlgTxt"></p><div class="nav"><button class="btn" id="yes">Submit</button><button class="btn alt" id="no">Keep going</button></div></div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* [question, [options], correct index, explanation] */
+const Q=[
+[
+"On May 11 you agree with a goldsmith to buy 10 g of gold after one month at ₹62,337 (spot that day ₹62,130). After one month the spot price is ₹62,100. Your result per 10 g is:",
+[
+"Loss of ₹237",
+"Profit of ₹237",
+"Loss of ₹30",
+"Profit of ₹207"
+],
+0,
+"You must buy at the forward price of 62,337, but the gold is worth 62,100. Loss = 62,337 − 62,100 = ₹237. The ₹62,130 spot price on day one is a distractor."
+],
+[
+"A agrees to buy 100 kg of rice from B at ₹40/kg after 6 months (a forward). On maturity, rice trades at ₹50/kg. Who has the incentive to default?",
+[
+"A, the buyer",
+"B, the seller",
+"Both A and B",
+"Neither, because a forward is guaranteed by the exchange"
+],
+1,
+"B must sell at 40 when the market pays 50, so B gains by walking away. Forwards have no exchange guarantee. That is counterparty (default or credit) risk."
+],
+[
+"In a futures contract, which term is NOT decided by the exchange?",
+[
+"Quantity (lot size)",
+"Expiry date",
+"Price",
+"Tick size"
+],
+2,
+"The exchange fixes every term except price. Price is discovered by buyers and sellers."
+],
+[
+"Which of the following is NOT a feature of futures contracts as per the workbook?",
+[
+"Margins payable by both parties",
+"Price discovery through free interaction of buyers and sellers",
+"Terms such as quantity and quality are negotiated by the two parties",
+"Trading on a centralised platform"
+],
+2,
+"Negotiated terms describe forwards. In futures, quantity and quality are standardised and decided in advance."
+],
+[
+"Which is listed in the workbook as a limitation of FUTURES contracts?",
+[
+"High counterparty risk",
+"Poor price discovery",
+"Limited maturities and lack of flexibility in contract design",
+"Contracts cannot be exited before maturity"
+],
+2,
+"Futures limitations: limited maturities, limited underlying set, lack of flexibility, and admin cost of MTM. The other three are limitations of forwards."
+],
+[
+"At the time a futures contract is entered into, what passes between the buyer and the seller?",
+[
+"The buyer pays a premium to the seller",
+"The full contract value is paid",
+"Nothing passes directly between them; each deposits margin with the clearing corporation",
+"The seller delivers the shares"
+],
+2,
+"\"Buy\" and \"sell\" are figurative: no money or asset changes hands between the two at origination. Both pay margins to the system."
+],
+[
+"Nifty futures trade at 24,800 while Nifty spot is 24,700. The lot size is 75. The contract value of one Nifty futures contract is:",
+[
+"₹18,52,500",
+"₹18,60,000",
+"₹16,12,000",
+"₹2,48,000"
+],
+1,
+"Contract value = futures price × lot size = 24,800 × 75 = ₹18,60,000. 18,52,500 uses the spot price instead, which is a trap."
+],
+[
+"At the time of introduction, an index derivative contract shall have a value of NOT LESS THAN:",
+[
+"₹5 lakh",
+"₹10 lakh",
+"₹15 lakh",
+"₹20 lakh"
+],
+2,
+"Index: not less than ₹15 lakh at introduction, kept within ₹15–20 lakh on review. Stock: not less than ₹5 lakh, within ₹5–10 lakh."
+],
+[
+"Which of these lot sizes is NOT permissible for an INDEX derivative contract?",
+[
+"15",
+"12",
+"65",
+"75"
+],
+1,
+"Index lot size must be a multiple of 5 and not less than 10. 12 is not a multiple of 5."
+],
+[
+"A stock trades at ₹30,000. At a lot of 50 its contract value would exceed ₹10 lakh. Which lot size is valid for its stock derivative?",
+[
+"50",
+"40",
+"20",
+"12"
+],
+2,
+"If 50 units exceed ₹10 lakh, the lot becomes a multiple of 5 (minimum 10), keeping value within ₹5–10 lakh. 20 × 30,000 = ₹6 lakh is valid. 40 gives ₹12 lakh, which is too high. 12 is not a multiple of 5."
+],
+[
+"A stock trades at ₹1,20,000. Even 10 units are worth more than ₹10 lakh. The exchange will fix the lot size at:",
+[
+"1",
+"5",
+"10",
+"25"
+],
+1,
+"If the value exceeds ₹10 lakh even at a lot of 10, the lot is fixed at 5. Here 5 × 1,20,000 = ₹6 lakh."
+],
+[
+"Which statement about lot size review is correct?",
+[
+"Reviewed every 3 months on the last day's closing price, with 1 week notice",
+"Reviewed every 6 months on the average closing price of the last one month, with at least 2 weeks notice",
+"Reviewed every 6 months on the average closing price of the last six months, with at least 1 month notice",
+"Reviewed every year, with no notice needed"
+],
+1,
+"Every 6 months, based on the average closing price of the underlying for the last one month, with at least 2 weeks advance notice."
+],
+[
+"If the revised lot size is HIGHER than the existing lot size, it applies to:",
+[
+"All existing and new contracts immediately",
+"Only the far month contract",
+"Only new contracts",
+"All contracts from the next expiry"
+],
+2,
+"A higher revised lot size is effective only for new contracts."
+],
+[
+"As per the SEBI master circular, the MAXIMUM maturity allowed for index and stock futures is:",
+[
+"3 months",
+"6 months",
+"12 months",
+"5 years"
+],
+2,
+"Up to 12 months is allowed (monthly maturities 1–12). Exchanges generally offer only a 3-month cycle, which is the trap. 5 years applies to some index options, not futures."
+],
+[
+"On Oct 3, 2025 the near, mid and far month futures are Oct, Nov and Dec 2025. After the October contract expires, the new contract introduced is:",
+[
+"November 2025",
+"December 2025",
+"January 2026",
+"October 2026"
+],
+2,
+"On the day after near-month expiry, a new far-month contract is added, which is January 2026."
+],
+[
+"Nifty 50 futures and stock futures listed on NSE expire on:",
+[
+"The last Thursday of the month",
+"The last Tuesday of the month (previous day if holiday)",
+"The last Friday of the month",
+"The first Tuesday of the next month"
+],
+1,
+"NSE: last Tuesday (or the previous trading day if it is a holiday). BSE index and stock futures: last Thursday."
+],
+[
+"A trader holds a long position in the expiring month and wants to continue it. Rolling over means:",
+[
+"Buying the expiring contract and selling the next contract",
+"Selling the expiring contract and buying the next contract",
+"Selling the expiring contract only",
+"Doing nothing, because it rolls over automatically"
+],
+1,
+"For a long, sell the expiring contract and buy the next month, both at the same time. Nothing rolls automatically; all positions are compulsorily settled on expiry."
+],
+[
+"An order is entered with a quantity above the freeze quantity limit. The trading system will:",
+[
+"Split it into smaller orders",
+"Execute up to the limit and cancel the rest",
+"Reject the order",
+"Send it to the exchange for manual approval"
+],
+2,
+"All orders above the freeze quantity are rejected."
+],
+[
+"Which statement about tick size is correct?",
+[
+"NSE index futures have a fixed tick of ₹1",
+"NSE stock futures use the same tick size as the underlying in the cash segment; BSE uses 5 paise for all stock futures",
+"Tick size is fixed by SEBI for all exchanges",
+"Tick size is the maximum price move allowed in a day"
+],
+1,
+"NSE stock futures follow the cash-market tick, and BSE uses ₹0.05 across stock futures. Tick size is the MINIMUM price move, decided by the exchange."
+],
+[
+"A futures contract traded across two exchanges, and both report last-30-minute quantity and VWAP. The daily settlement price is:",
+[
+"The closing price on the larger exchange",
+"The VWAP of the prices provided by the exchanges",
+"The theoretical futures price",
+"The spot closing price"
+],
+1,
+"If more than one exchange provides last-30-minute VWAP, the VWAP of those prices is used. The theoretical price applies only if the contract did not trade in the last half hour."
+],
+[
+"The FINAL settlement price of an index futures contract is:",
+[
+"The VWAP of the futures in the last 30 minutes of expiry day",
+"The closing price of the underlying index on expiry day",
+"The opening price of the index on expiry day",
+"The previous day's settlement price"
+],
+1,
+"Final settlement uses the closing price of the underlying index on the expiry day. Daily settlement uses futures VWAP. Don't mix the two."
+],
+[
+"The pre-open session for derivatives (introduced by SEBI, May 2025) applies to:",
+[
+"All futures and options contracts",
+"Only near-month futures (stock and index), extended to mid-month in the last 5 trading days before expiry",
+"Only index options",
+"Only far-month futures"
+],
+1,
+"The pre-open session covers current-month futures, extended to next-month futures in the last five trading days before expiry. It runs 9:00–9:15 am (orders 9:00–9:10 with random closure)."
+],
+[
+"On a day that is a clearing holiday but NOT a trading holiday:",
+[
+"The exchange is closed",
+"Trading is possible but no clearing and settlement takes place",
+"Clearing happens but trading is suspended",
+"Only square-off trades are allowed"
+],
+1,
+"A clearing holiday means banks are closed, so no clearing or settlement happens, but the exchange is open for trading."
+],
+[
+"Nifty spot is 24,894.25 and Oct Nifty futures are 25,006.60. The basis and the market condition are:",
+[
+"+112.35, backwardation",
+"−112.35, contango",
+"−112.35, backwardation",
+"+112.35, contango"
+],
+1,
+"Basis = spot − futures = −112.35. Futures above spot gives a negative basis, which is contango."
+],
+[
+"A POSITIVE basis indicates:",
+[
+"Contango and upward expectations",
+"Backwardation and downward expectations",
+"Futures price above spot price",
+"Zero cost of carry"
+],
+1,
+"Positive basis means spot > futures. That is backwardation, which reflects downward expectations."
+],
+[
+"The difference between the basis of the 1-month and 2-month futures contracts should essentially equal:",
+[
+"Zero",
+"The initial margin",
+"The cost of carrying the underlying between the first and second month",
+"The dividend for the year"
+],
+2,
+"The workbook calls this the fundamental principle linking futures and cash prices: the basis difference equals the cost of carry for the extra month."
+],
+[
+"On the expiry day of a futures contract, the basis:",
+[
+"Is always positive",
+"Is always negative",
+"Becomes zero",
+"Equals the cost of carry"
+],
+2,
+"Futures converge to spot because final settlement uses the closing price of the underlying, so the basis becomes zero."
+],
+[
+"A share trades at ₹250. An investor borrows to buy it at 8% p.a. and expects a 150% dividend on a face value of ₹2 during the year. His break-even 1-year futures price is:",
+[
+"₹270",
+"₹267",
+"₹235",
+"₹253"
+],
+1,
+"Interest = 8% of 250 = 20. Dividend = 150% of FV ₹2 = ₹3 (not 150% of 250!). Net carry = 20 − 3 = 17, so the break-even price is 250 + 17 = ₹267."
+],
+[
+"For EQUITY futures, which component of cost of carry is NOT applicable?",
+[
+"Interest on borrowed funds",
+"Dividends",
+"Storage costs",
+"All are applicable"
+],
+2,
+"Storage costs apply to physical commodities, not equities. For equities, carry = interest − dividend. Dividends DECREASE the futures price."
+],
+[
+"Nifty futures bought at 22,250, lot 25, initial margin 10% of contract value. The initial margin payable is:",
+[
+"₹2,225",
+"₹55,625",
+"₹5,56,250",
+"₹22,250"
+],
+1,
+"Contract value = 22,250 × 25 = 5,56,250. 10% of that is ₹55,625. Both the buyer AND the seller pay initial margin."
+],
+[
+"A trader is SHORT 2 lots of XYZ futures at ₹1,450 (lot 250). The day's settlement price is ₹1,462. His MTM for the day is:",
+[
+"+₹6,000",
+"−₹6,000",
+"−₹3,000",
+"+₹3,000"
+],
+1,
+"He is short and the price rose by 12. MTM = −12 × 250 × 2 = −₹6,000. Tomorrow his MTM is computed from 1,462."
+],
+[
+"Extreme Loss Margin (ELM) is charged:",
+[
+"Only on expiry day",
+"Upfront, to cover losses beyond those envisaged in the initial margin",
+"Only from sellers",
+"Instead of MTM"
+],
+1,
+"ELM covers extreme situations beyond the initial margin and is collected upfront."
+],
+[
+"Day 1: P buys 40 contracts from Q (both new). Day 2: R buys 60 from S (both new). Day 3: P sells 40 to T (T opens a new long). Day 4: R sells 60 to S, and both close out. Open interest at the end of Day 4 is:",
+[
+"200",
+"100",
+"40",
+"0"
+],
+2,
+"OI after Day 1 = 40, Day 2 = 100, Day 3 = 100 (T replaces P, so OI is unchanged), Day 4 = 40 (R and S close). Total VOLUME was 200, which is the trap."
+],
+[
+"There are 1,000 long contracts and 1,000 short contracts outstanding in a futures contract. The open interest is:",
+[
+"2,000",
+"1,000",
+"500",
+"0"
+],
+1,
+"Only one side is counted, because total longs always equal total shorts."
+],
+[
+"Mr X is short 5 Infosys futures and long 3 Reliance futures. Next day he BUYS 2 Infosys futures of the same maturity. His open position is now:",
+[
+"Short 7 Infosys, long 3 Reliance",
+"Short 3 Infosys, long 3 Reliance",
+"Short 3 Infosys, long 5 Reliance",
+"Long 2 Infosys, long 3 Reliance"
+],
+1,
+"Buying 2 reduces the short of 5 to 3. Reliance is unchanged at long 3."
+],
+[
+"A calendar spread position (short near month, long far month) becomes an OPEN (naked) position when:",
+[
+"The far month contract expires",
+"The near month contract expires, or either leg is closed",
+"The spread widens beyond 2%",
+"It never becomes open"
+],
+1,
+"A calendar spread is computed with respect to the near month. It turns into an open position when the near month expires or either offsetting leg is closed."
+],
+[
+"Which statement about forwards vs futures is FALSE?",
+[
+"Forwards are tailor-made; futures are standardised",
+"In futures, the clearing agency becomes the counterparty to all trades",
+"Terms of a forward can be changed only with the exchange's approval",
+"Price discovery is more efficient in futures"
+],
+2,
+"Forwards are OTC, so there is no exchange involved. Terms can be altered if both parties agree."
+],
+[
+"As per the workbook's comparison table, counterparty risk in FORWARD contracts:",
+[
+"Does not exist",
+"Exists, but at times gets reduced by a guarantor",
+"Is fully removed by the clearing corporation",
+"Exists only for the buyer"
+],
+1,
+"Forwards: counterparty risk exists, sometimes reduced by a guarantor. Futures: the clearing agency guarantees settlement."
+],
+[
+"On the first trading day of a new futures contract, its base price is:",
+[
+"The previous contract's closing price",
+"The theoretical price",
+"The spot closing price",
+"Zero"
+],
+1,
+"The base price on day one is the theoretical price. After that it is the close price or the theoretical price of the contract."
+]
+];
+const DUR=47*60;let ord,cur,left,tick,submitted,when,viewing=false;
+const K='n8m35cur',KH='n8m35hist';
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const save=()=>{if(!viewing)ls.set(K,{ord,cur,left,submitted,when})};
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const L='ABCD';
+function uiMode(){$('sub').classList.toggle('hide',submitted);$('again').classList.toggle('hide',!submitted);$('mk').classList.toggle('hide',submitted);$('clr').classList.toggle('hide',submitted);$('resView').classList.toggle('hide',!submitted)}
+function start(){viewing=false;ord=shuffle(Q.map((_,i)=>i)).slice(0,Q.length).map(i=>({i,map:shuffle([0,1,2,3]),a:null,m:false}));cur=0;left=DUR;submitted=false;when=Date.now();
+ uiMode();runTimer();save();show();drawHist()}
+function runTimer(){clearInterval(tick);if(submitted)return showTime();tick=setInterval(()=>{left--;showTime();if(left%5===0)save();if(left<=0){clearInterval(tick);submit()}},1000);showTime()}
+function showTime(){const m=Math.floor(Math.max(left,0)/60),s=Math.max(left,0)%60;$('tm').textContent=submitted?'Done':`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;$('tm').classList.toggle('low',!submitted&&left<300)}
+function show(){const o=ord[cur],q=Q[o.i];
+ $('qn').textContent=`Question ${cur+1} of ${ord.length}`;$('qt').textContent=q[0];
+ $('opts').innerHTML=o.map.map((oi,k)=>{let c='';if(submitted){if(oi===q[2])c=' right';else if(o.a===oi)c=' wrong'}
+  return `<button class="opt${c}" data-oi="${oi}" aria-pressed="${o.a===oi}" ${submitted?'disabled':''}><b>${L[k]}</b><span>${esc(q[1][oi])}</span></button>`}).join('');
+ $('why').innerHTML=submitted?`<div class="why"><b>${o.a===null?'Skipped (0)':o.a===q[2]?'Correct (+1)':'Wrong (−0.25)'}</b> · ${o.a!==null&&o.a!==q[2]?`Your answer: ${esc(q[1][o.a])}. `:''}Correct: ${esc(q[1][q[2]])}. ${esc(q[3])}</div>`:'';
+ $('mk').setAttribute('aria-pressed',o.m);$('next').textContent=submitted?'Next':'Save & next';drawGrid()}
+function drawGrid(){$('grid').innerHTML=ord.map((o,n)=>{let c=[];if(submitted){if(o.a!==null)c.push(o.a===Q[o.i][2]?'r':'w')}else{if(o.a!==null)c.push('a');if(o.m)c.push('m')}if(n===cur)c.push('c');
+ return `<button class="${c.join(' ')}" data-n="${n}" aria-label="Question ${n+1}">${n+1}</button>`}).join('');
+ const a=ord.filter(o=>o.a!==null).length,m=ord.filter(o=>o.m).length;$('cnt').textContent=submitted?'':`Answered ${a} · Not answered ${ord.length-a} · Marked ${m}`}
+$('opts').onclick=e=>{const b=e.target.closest('button');if(!b||submitted)return;ord[cur].a=+b.dataset.oi;save();show()};
+$('clr').onclick=()=>{if(!submitted){ord[cur].a=null;save();show()}};
+$('mk').onclick=()=>{if(!submitted){ord[cur].m=!ord[cur].m;save();show()}};
+$('prev').onclick=()=>{if(cur>0){cur--;save();show()}};
+$('next').onclick=()=>{if(cur<ord.length-1){cur++;save();show()}};
+$('grid').onclick=e=>{const b=e.target.closest('button');if(!b)return;cur=+b.dataset.n;save();show()};
+$('sub').onclick=()=>{const a=ord.filter(o=>o.a!==null).length,m=ord.filter(o=>o.m).length;$('dlgTxt').textContent=`You answered ${a} of ${ord.length}. ${ord.length-a} unanswered${m?`, ${m} marked for review`:''}. Answers can't be changed after submitting.`;$('dlg').classList.remove('hide');$('yes').focus()};
+$('no').onclick=()=>$('dlg').classList.add('hide');
+$('yes').onclick=()=>{$('dlg').classList.add('hide');submit()};
+$('again').onclick=start;
+const tally=o=>{let r=0,w=0,s=0;for(const x of o){if(x.a===null)s++;else if(x.a===Q[x.i][2])r++;else w++}return{r,w,s,sc:r-w*0.25}};
+const fmtW=w=>new Date(w).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'});
+function result(){const t=tally(ord),pct=t.sc/ord.length*100,used=DUR-Math.max(left,0);
+ $('res').innerHTML=[[t.sc.toFixed(2).replace(/\.00$/,''),'score out of '+ord.length],[pct.toFixed(1)+'%','percentage'],[`${t.r} / ${t.w} / ${t.s}`,'right / wrong / skipped'],[`${Math.floor(used/60)}m ${used%60}s`,'time used']].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+ $('verdict').textContent=(viewing?'Reviewing attempt of '+fmtW(when)+' · ':'')+(pct>=90?'Excellent. This is 90%+ territory.':pct>=60?`Pass. Gap to 90%: ${Math.ceil(ord.length*0.9-t.sc)} more marks. Review the red ones.`:'Below 60%. Re-read 3.1–3.5 on the red topics, then try a new attempt.')}
+function submit(){clearInterval(tick);submitted=true;save();
+ const h=ls.get(KH,[]);if(!h.some(x=>x.when===when)){const tt=tally(ord);h.unshift({ord,left,when,pct:tt.sc/ord.length*100,r:tt.r,w:tt.w,s:tt.s});ls.set(KH,h.slice(0,20))}
+ uiMode();cur=0;showTime();result();show();drawHist();$('resView').scrollIntoView({behavior:'smooth'})}
+function drawHist(){const h=ls.get(KH,[]);$('hist').innerHTML=h.length?h.map((x,n)=>{const t=tally(x.ord);return `<tr><td>${fmtW(x.when)}</td><td>${t.sc.toFixed(2).replace(/\.00$/,'')} / ${x.ord.length}</td><td>${(t.sc/x.ord.length*100).toFixed(1)}%</td><td>${t.r} / ${t.w} / ${t.s}</td><td><button class="btn alt" data-h="${n}">Review answers</button></td></tr>`}).join(''):'<tr><td colspan="5">No finished attempts yet. Each one you submit is saved here with your answers.</td></tr>'}
+$('hist').onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=ls.get(KH,[])[+b.dataset.h];if(!x)return;
+ clearInterval(tick);viewing=true;ord=x.ord;left=x.left;when=x.when;submitted=true;cur=0;uiMode();showTime();result();show();window.scrollTo({top:0,behavior:'smooth'})};
+{const c=ls.get(K,null);if(c&&Array.isArray(c.ord)&&c.ord.every(o=>Q[o.i])){({ord,cur,left,submitted,when}=c);when=when||Date.now();uiMode();runTimer();if(submitted)result();show();drawHist()}else start()}
+}
+</script>
+</body>
+</html>

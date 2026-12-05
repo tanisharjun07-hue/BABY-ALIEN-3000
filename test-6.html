@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mock Ch 7 Clearing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: strict exam hall: calm, no hints until submit
+   IDEA: the NISM test-centre screen, with a question palette, timer, and mark-for-review
+   PICTURE: the live question panel with its numbered palette
+   COLOUR and TYPE: sky band, white, ink, orange for marked; Outfit + Inter
+   LAYOUT: top bar with timer, question left, palette right, result + review after submit */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8f1fa);--mute:light-dark(#4b5d73,#9fb3c8);--band:light-dark(#4fb3e8,#123252);--bandink:light-dark(#0b1d33,#eaf5ff);--card:light-dark(#f3f8fc,#112540);--line:light-dark(#d6e4ef,#24405f);--or:#ff7a1a;--good:light-dark(#11804a,#4fd18b);--bad:light-dark(#c2361b,#ff8a70);--sel:light-dark(#10223a,#e8f1fa)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.1;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(28px,4.4vw,44px)}h2{font-size:clamp(24px,3vw,32px)}h3{font-size:19px}
+.band{padding:clamp(22px,3.4vw,44px) max(5vw,16px)}.wrap{max-width:1180px;margin:auto}
+.top{background:var(--band);color:var(--bandink)}
+.top .row{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between}
+.timer{font:700 clamp(30px,5vw,44px)/1 Outfit,sans-serif;white-space:nowrap}
+.timer.low{color:light-dark(#8a1c00,#ffb38a)}
+.rules{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:14px}
+.rules span{background:light-dark(#ffffffcc,#0b1726aa);border-radius:999px;padding:6px 12px}
+.exam{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;align-items:start}
+.qbox{background:var(--card);border-radius:16px;padding:20px}
+.qn{font-size:14px;color:var(--mute);font-weight:600}
+.qt{font-size:18px;margin:6px 0 14px;white-space:pre-line}
+.opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;font:16px/1.45 Inter,sans-serif;padding:12px 14px;margin-bottom:8px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-height:48px}
+.opt b{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line);font-size:13px}
+.opt[aria-pressed=true]{border-color:var(--sel)}.opt[aria-pressed=true] b{background:var(--sel);color:var(--bg);border-color:var(--sel)}
+.opt.right{border-color:var(--good);background:light-dark(#e7f6ee,#0f2f22)}.opt.wrong{border-color:var(--bad);background:light-dark(#fdece8,#3a1912)}
+.nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+button.btn{font:600 15px Inter,sans-serif;border:0;border-radius:10px;padding:12px 16px;min-height:44px;cursor:pointer;background:var(--ink);color:var(--bg)}
+button.alt{background:var(--bg);color:var(--ink);border:1.5px solid var(--line)}
+button.mk[aria-pressed=true]{background:var(--or);color:#fff;border-color:var(--or)}
+button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.pal{background:var(--card);border-radius:16px;padding:16px}
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:10px 0}
+.grid button{min-height:44px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer}
+.grid .a{background:var(--ink);color:var(--bg);border-color:var(--ink)}.grid .m{border-color:var(--or);box-shadow:inset 0 -4px 0 var(--or)}.grid .c{outline:2px solid var(--or);outline-offset:1px}
+.grid .r{background:var(--good);border-color:var(--good);color:#fff}.grid .w{background:var(--bad);border-color:var(--bad);color:#fff}
+.legend{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.why{margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--bg);border-left:3px solid var(--or);font-size:15px}
+.res{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0 18px}
+.res div{background:var(--card);border-radius:12px;padding:12px}.res b{display:block;font:700 clamp(24px,4vw,34px)/1 Outfit,sans-serif}.res span{font-size:13px;color:var(--mute)}
+.verdict{font:600 20px Outfit,sans-serif}
+.hide{display:none!important}
+#hist td{padding:8px;border-top:1px solid var(--line);white-space:nowrap}
+.dlg{position:fixed;inset:0;background:#0008;display:grid;place-items:center;padding:16px;z-index:9}
+.dlg>div{background:var(--bg);border-radius:16px;padding:20px;max-width:420px}
+@media(max-width:820px){.exam{grid-template-columns:minmax(0,1fr)}.grid{grid-template-columns:repeat(8,minmax(0,1fr))}}
+@media(max-width:600px){.res{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+</style></head><body>
+
+<header class="band top"><div class="wrap row">
+  <div><a href="index.html" style="color:inherit;font-weight:600;display:inline-block;padding:8px 0;margin-bottom:6px">← All tests</a><h1>Mock test: Chapter 7 · Clearing & risk</h1>
+  <div>Settlement, SPAN, ELM, margins, position limits, SGF · NISM Series VIII</div>
+  <div class="rules"><span>37 questions</span><span>44 minutes</span><span>+1 right</span><span>−0.25 wrong</span><span>Skip = 0</span><span>Answers shown only after submit</span></div></div>
+  <div><div style="font-size:13px">Time left</div><div class="timer" id="tm" aria-live="off">44:00</div></div>
+</div></header>
+
+<main class="band"><div class="wrap">
+  <section id="examView" class="exam">
+    <div class="qbox">
+      <div class="qn" id="qn"></div>
+      <div class="qt" id="qt"></div>
+      <div id="opts"></div>
+      <div id="why"></div>
+      <div class="nav">
+        <button class="btn alt" id="prev">Previous</button>
+        <button class="btn alt" id="clr">Clear answer</button>
+        <button class="btn alt mk" id="mk" aria-pressed="false">Mark for review</button>
+        <button class="btn" id="next">Save &amp; next</button>
+      </div>
+    </div>
+    <aside class="pal">
+      <h3>Question palette</h3>
+      <div class="grid" id="grid"></div>
+      <div class="legend" id="legend"><span>■ Dark = answered · orange line = marked for review · outline = current</span><span id="cnt"></span></div>
+      <div class="nav"><button class="btn" id="sub" style="width:100%">Submit test</button><button class="btn alt hide" id="again" style="width:100%">New attempt (shuffled)</button></div>
+    </aside>
+  </section>
+  <section id="resView" class="hide" style="margin-top:26px">
+    <h2>Result</h2>
+    <div class="verdict" id="verdict"></div>
+    <div class="res" id="res"></div>
+    <p>Tap any palette number to review that question with your answer, the correct answer and the reason. Green = right, red = wrong, plain = skipped.</p>
+  </section>
+  <section style="margin-top:30px">
+    <h2>Saved attempts</h2>
+    <p style="color:var(--mute);font-size:15px">Answers save automatically on this device and browser. A test in progress continues after a reload, with the timer where it stopped.</p>
+    <div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%"><thead><tr><th style="text-align:left;padding:8px">When</th><th style="text-align:left;padding:8px">Score</th><th style="text-align:left;padding:8px">%</th><th style="text-align:left;padding:8px">Right / wrong / skipped</th><th></th></tr></thead><tbody id="hist"></tbody></table></div>
+  </section>
+</div></main>
+<div class="dlg hide" id="dlg"><div><h3>Submit the test?</h3><p id="dlgTxt"></p><div class="nav"><button class="btn" id="yes">Submit</button><button class="btn alt" id="no">Keep going</button></div></div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* [question, [options], correct index, explanation] */
+const Q=[
+[
+"The process by which the clearing corporation becomes buyer to every seller and seller to every buyer is called:",
+[
+"Novation",
+"Netting",
+"Assignment",
+"Hedging"
+],
+0,
+"Through novation the CC becomes the central counterparty and guarantees settlement."
+],
+[
+"Which clearing member can clear trades of OTHER trading members and custodial participants?",
+[
+"Trading-cum-Clearing Member",
+"Trading-cum-Self Clearing Member",
+"Only Trading Member",
+"Authorised Person"
+],
+0,
+"PCMs also clear for TMs, but they are not trading members."
+],
+[
+"Funds settlement in the F&O segment takes place through:",
+[
+"Clearing banks, in a separate settlement account",
+"The exchange's own bank account",
+"SEBI",
+"Depositories"
+],
+0,
+"Securities move through depositories (NSDL and CDSL), and funds through clearing banks."
+],
+[
+"TM PQR: proprietary net +2,000, Client 1 net +1,000, Client 2 net +2,000. TM XYZ: proprietary net −1,000, Client 1 net +1,000, Client 2 net −1,000. The clearing member's open position is:",
+[
+"Long 6,000, short 2,000",
+"Long 4,000 net",
+"Long 5,000, short 1,000",
+"Long 8,000, short 2,000"
+],
+0,
+"PQR: long 5,000. XYZ: long 1,000, short 2,000 (prop −1,000 + client −1,000). Total: long 6,000, short 2,000."
+],
+[
+"In computing a TM's open position:",
+[
+"Proprietary positions are netted; client positions are added up client by client",
+"Both are fully netted",
+"Both are grossed trade by trade",
+"Client positions are netted across all clients"
+],
+0,
+"One client's long cannot offset another client's short."
+],
+[
+"A client is long 10 lots of a stock's futures on NSE and short 6 lots of the same contract on BSE. Under interoperability, the net position for margin is:",
+[
+"Long 4 lots",
+"Long 10 and short 6, margined separately",
+"Long 16 lots",
+"Short 4 lots"
+],
+0,
+"Interoperability (2019) lets one CC net positions across exchanges."
+],
+[
+"A clearing member can be active with how many clearing corporations per business segment at a time?",
+[
+"Only one",
+"Two",
+"Any number",
+"Three"
+],
+0,
+"It may hold memberships of several CCs, but only one can be active per segment."
+],
+[
+"Since October 2019, open stock futures and options positions on expiry are settled by:",
+[
+"Physical delivery",
+"Cash",
+"Either, at the client's choice",
+"Rollover to the next month"
+],
+0,
+"Index futures and options remain cash-settled."
+],
+[
+"For a futures contract bought and NOT squared off on the same day, the MTM is the difference between:",
+[
+"The trade price and the day's settlement price",
+"The previous day's and today's settlement prices",
+"The buy and sell price",
+"The spot and futures price"
+],
+0,
+"Previous vs current settlement price applies to brought-forward positions. Buy vs sell price applies to same-day squared-off trades."
+],
+[
+"Daily MTM on futures is settled:",
+[
+"In cash, before the start of trading the next day",
+"By delivery of shares",
+"Only on expiry",
+"Weekly"
+],
+0,
+"Pay-in and pay-out happen through clearing banks."
+],
+[
+"A futures contract did not trade in the last half hour. Its daily settlement price is the theoretical price:",
+[
+"F = S × e^(rt)",
+"The previous day's close",
+"The spot closing price",
+"The average of high and low"
+],
+0,
+"r is MIBOR or another specified rate, and t is time to expiry."
+],
+[
+"Mr P is long 1 lot (1,500 shares) of stock futures on expiry. The final settlement price is ₹475; the previous day's settlement was ₹482. He must:",
+[
+"Take delivery at ₹475 (pay ₹7,12,500) and pay MTM loss of ₹10,500",
+"Take delivery at ₹482 (pay ₹7,23,000)",
+"Receive ₹10,500 and deliver shares",
+"Settle only ₹10,500 in cash"
+],
+0,
+"Delivery value is 1,500 × 475. MTM = (475 − 482) × 1,500 = −10,500. Both settle on T+1."
+],
+[
+"The daily premium payable or receivable on options is settled on:",
+[
+"T+1",
+"T+0",
+"T+2",
+"Only on expiry"
+],
+0,
+"Premium is netted per client per contract and settled through clearing banks on T+1."
+],
+[
+"On expiry day, in-the-money stock and index options are:",
+[
+"Automatically exercised",
+"Exercised only if the buyer requests",
+"Allowed to lapse",
+"Rolled over to the next month"
+],
+0,
+"Long ITM positions are randomly assigned to short positions in the same series."
+],
+[
+"A long stock CALL with strike ₹475 (lot 1,500) ends ITM (stock closes ₹510). The buyer will:",
+[
+"Pay ₹7,12,500 and receive 1,500 shares",
+"Receive ₹52,500 in cash",
+"Pay ₹7,65,000 and receive 1,500 shares",
+"Deliver 1,500 shares"
+],
+0,
+"The stock option settles by delivery, and the settlement value is at strike: 475 × 1,500."
+],
+[
+"An index call with strike 17,500 expires with the index closing at 17,650 (lot 50). The buyer receives:",
+[
+"₹7,500 in cash",
+"50 units of the index",
+"₹8,82,500",
+"Nothing, index options are not exercised"
+],
+0,
+"Index options are cash-settled at intrinsic value: (17,650 − 17,500) × 50."
+],
+[
+"A client who is ASSIGNED on a short ITM stock call must:",
+[
+"Deliver shares equal to the lot size",
+"Pay the strike value in cash",
+"Pay only the premium",
+"Take delivery of shares"
+],
+0,
+"A short ITM call works like a long ITM put: it is a sell (deliver) obligation."
+],
+[
+"Initial margin requirements are based on:",
+[
+"99% VaR over a Margin Period of Risk of at least 2 days",
+"95% VaR over 1 day",
+"A flat 10% of contract value",
+"50% of contract value"
+],
+0,
+"The CC estimates the MPOR per product based on liquidity."
+],
+[
+"SPAN margining software was developed by:",
+[
+"Chicago Mercantile Exchange (CME)",
+"NSE",
+"SEBI",
+"CBOE"
+],
+0,
+"SPAN takes the worst loss across 16 scenarios."
+],
+[
+"SPAN scenario contract values must be updated at least how many times a day?",
+[
+"5",
+"1",
+"16",
+"10"
+],
+0,
+"At the previous close, 11:00, 12:30, 14:00 and end of day."
+],
+[
+"The Extreme Loss Margin on INDEX futures and on SINGLE STOCK futures is:",
+[
+"2% and 3.5% of gross open notional value",
+"3.5% and 2%",
+"5% and 7.5%",
+"1% and 2%"
+],
+0,
+"Short index options: 2%. Short stock options: 3.5%."
+],
+[
+"ELM on index options that are deep OTM (strike more than 10% away) is:",
+[
+"3%",
+"2%",
+"5%",
+"5.25%"
+],
+0,
+"Index options with more than 9 months to expiry: 5%. Deep OTM stock options (more than 30% away): 5.25%."
+],
+[
+"For calendar spread positions in futures, ELM is charged on:",
+[
+"One-third of the value of the far-month position",
+"The full value of both legs",
+"Only the near-month leg",
+"Nothing at all"
+],
+0,
+"The calendar spread charge is 1.75% (index) or 2.2% (stock) of the far month."
+],
+[
+"On expiry day, calendar spread margin benefit is:",
+[
+"Not available for contracts expiring that day",
+"Doubled",
+"Available as usual",
+"Available only for stock futures"
+],
+0,
+"Spreads between two later expiries still get the benefit."
+],
+[
+"On index options expiry day, an additional ELM is levied on short index options of:",
+[
+"2%",
+"1%",
+"5%",
+"10%"
+],
+0,
+"This covers the higher tail risk on expiry day."
+],
+[
+"Delivery margins on potential physical delivery are collected in stages. On Expiry − 2 EOD the level is:",
+[
+"60%",
+"20%",
+"40%",
+"80%"
+],
+0,
+"E−4: 20%, E−3: 40%, E−2: 60%, E−1: 80%."
+],
+[
+"Net Option Value (long option value − short option value) is:",
+[
+"Added to the clearing member's liquid net worth; option MTM is not settled in cash",
+"Settled daily in cash",
+"Ignored in risk management",
+"Paid to SEBI"
+],
+0,
+"Short options reduce the CM's liquid net worth, and long options add to it."
+],
+[
+"From February 1, 2025, brokers must collect from option BUYERS:",
+[
+"The option premium upfront",
+"Only ELM",
+"Nothing until expiry",
+"Delivery margin"
+],
+0,
+"This prevents intraday leverage on option buying."
+],
+[
+"For cross-margin benefit between index futures and their constituent stocks (same expiry), the spread margin is:",
+[
+"25% of the total applicable margin",
+"50%",
+"10%",
+"0%"
+],
+0,
+"Correlated index pairs: 30% (same expiry) or 40% (different). Index vs constituents with different expiry: 35%."
+],
+[
+"Clients' securities given as collateral to brokers must be provided only by way of:",
+[
+"A margin pledge in the depository system",
+"Physical share certificates",
+"Transfer to the broker's own demat account",
+"A cheque"
+],
+0,
+"It goes into a 'Client Securities Margin Pledge Account', so the broker cannot misuse it."
+],
+[
+"A broker is put in risk-reduction mode when collateral utilisation reaches:",
+[
+"90%; normal mode resumes below 85%",
+"75%; resumes below 50%",
+"100%; resumes below 90%",
+"85%; resumes below 80%"
+],
+0,
+"In this mode only IOC orders are allowed and unexecuted orders are cancelled."
+],
+[
+"End-of-day net position limit (FutEq basis) for an entity in INDEX OPTIONS is:",
+[
+"₹1,500 crore",
+"₹500 crore",
+"₹10,000 crore",
+"₹7,500 crore"
+],
+0,
+"Gross limit is ₹10,000 crore. Intraday net limit is ₹5,000 crore."
+],
+[
+"Intraday position limits for index options are monitored by exchanges through at least:",
+[
+"4 random snapshots a day, including one between 14:45 and 15:30",
+"1 snapshot at close",
+"Continuous real-time only",
+"2 snapshots"
+],
+0,
+"The same penalty structure applies to intraday breaches."
+],
+[
+"A participant's index futures position breaches the limit only because total market OI fell. This is:",
+[
+"A passive breach, not treated as a violation",
+"A violation with penalty",
+"Grounds for suspension",
+"Treated as a MWPL breach"
+],
+0,
+"Passive breaches due to an OI drop are not violations."
+],
+[
+"Contributions to the Core Settlement Guarantee Fund are: CC at least __, Exchange at least __, Clearing Members at most __ of the Minimum Required Corpus.",
+[
+"50%, 25%, 25%",
+"25%, 25%, 50%",
+"40%, 40%, 20%",
+"33%, 33%, 33%"
+],
+0,
+"Penalties levied by the CC are also credited to Core SGF."
+],
+[
+"Running accounts of client funds are settled on:",
+[
+"The first Friday and/or Saturday of the month or quarter",
+"The last trading day of every month",
+"Every Monday",
+"Only when the client asks"
+],
+0,
+"Credit balance idle for 30 days is returned on the next monthly settlement date."
+],
+[
+"Under SEBI's cyber framework (CSCRF), cyber incidents must be reported to SEBI by email within:",
+[
+"6 hours (and on the SEBI incident portal within 24 hours)",
+"24 hours by email",
+"2 hours",
+"7 days"
+],
+0,
+"CSCRF classifies regulated entities into 5 categories."
+]
+];
+const DUR=44*60;let ord,cur,left,tick,submitted,when,viewing=false;
+const K='n8m6cur',KH='n8m6hist';
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const save=()=>{if(!viewing)ls.set(K,{ord,cur,left,submitted,when})};
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const L='ABCD';
+function uiMode(){$('sub').classList.toggle('hide',submitted);$('again').classList.toggle('hide',!submitted);$('mk').classList.toggle('hide',submitted);$('clr').classList.toggle('hide',submitted);$('resView').classList.toggle('hide',!submitted)}
+function start(){viewing=false;ord=shuffle(Q.map((_,i)=>i)).slice(0,Q.length).map(i=>({i,map:shuffle([0,1,2,3]),a:null,m:false}));cur=0;left=DUR;submitted=false;when=Date.now();
+ uiMode();runTimer();save();show();drawHist()}
+function runTimer(){clearInterval(tick);if(submitted)return showTime();tick=setInterval(()=>{left--;showTime();if(left%5===0)save();if(left<=0){clearInterval(tick);submit()}},1000);showTime()}
+function showTime(){const m=Math.floor(Math.max(left,0)/60),s=Math.max(left,0)%60;$('tm').textContent=submitted?'Done':`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;$('tm').classList.toggle('low',!submitted&&left<300)}
+function show(){const o=ord[cur],q=Q[o.i];
+ $('qn').textContent=`Question ${cur+1} of ${ord.length}`;$('qt').textContent=q[0];
+ $('opts').innerHTML=o.map.map((oi,k)=>{let c='';if(submitted){if(oi===q[2])c=' right';else if(o.a===oi)c=' wrong'}
+  return `<button class="opt${c}" data-oi="${oi}" aria-pressed="${o.a===oi}" ${submitted?'disabled':''}><b>${L[k]}</b><span>${esc(q[1][oi])}</span></button>`}).join('');
+ $('why').innerHTML=submitted?`<div class="why"><b>${o.a===null?'Skipped (0)':o.a===q[2]?'Correct (+1)':'Wrong (−0.25)'}</b> · ${o.a!==null&&o.a!==q[2]?`Your answer: ${esc(q[1][o.a])}. `:''}Correct: ${esc(q[1][q[2]])}. ${esc(q[3])}</div>`:'';
+ $('mk').setAttribute('aria-pressed',o.m);$('next').textContent=submitted?'Next':'Save & next';drawGrid()}
+function drawGrid(){$('grid').innerHTML=ord.map((o,n)=>{let c=[];if(submitted){if(o.a!==null)c.push(o.a===Q[o.i][2]?'r':'w')}else{if(o.a!==null)c.push('a');if(o.m)c.push('m')}if(n===cur)c.push('c');
+ return `<button class="${c.join(' ')}" data-n="${n}" aria-label="Question ${n+1}">${n+1}</button>`}).join('');
+ const a=ord.filter(o=>o.a!==null).length,m=ord.filter(o=>o.m).length;$('cnt').textContent=submitted?'':`Answered ${a} · Not answered ${ord.length-a} · Marked ${m}`}
+$('opts').onclick=e=>{const b=e.target.closest('button');if(!b||submitted)return;ord[cur].a=+b.dataset.oi;save();show()};
+$('clr').onclick=()=>{if(!submitted){ord[cur].a=null;save();show()}};
+$('mk').onclick=()=>{if(!submitted){ord[cur].m=!ord[cur].m;save();show()}};
+$('prev').onclick=()=>{if(cur>0){cur--;save();show()}};
+$('next').onclick=()=>{if(cur<ord.length-1){cur++;save();show()}};
+$('grid').onclick=e=>{const b=e.target.closest('button');if(!b)return;cur=+b.dataset.n;save();show()};
+$('sub').onclick=()=>{const a=ord.filter(o=>o.a!==null).length,m=ord.filter(o=>o.m).length;$('dlgTxt').textContent=`You answered ${a} of ${ord.length}. ${ord.length-a} unanswered${m?`, ${m} marked for review`:''}. Answers can't be changed after submitting.`;$('dlg').classList.remove('hide');$('yes').focus()};
+$('no').onclick=()=>$('dlg').classList.add('hide');
+$('yes').onclick=()=>{$('dlg').classList.add('hide');submit()};
+$('again').onclick=start;
+const tally=o=>{let r=0,w=0,s=0;for(const x of o){if(x.a===null)s++;else if(x.a===Q[x.i][2])r++;else w++}return{r,w,s,sc:r-w*0.25}};
+const fmtW=w=>new Date(w).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'});
+function result(){const t=tally(ord),pct=t.sc/ord.length*100,used=DUR-Math.max(left,0);
+ $('res').innerHTML=[[t.sc.toFixed(2).replace(/\.00$/,''),'score out of '+ord.length],[pct.toFixed(1)+'%','percentage'],[`${t.r} / ${t.w} / ${t.s}`,'right / wrong / skipped'],[`${Math.floor(used/60)}m ${used%60}s`,'time used']].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+ $('verdict').textContent=(viewing?'Reviewing attempt of '+fmtW(when)+' · ':'')+(pct>=90?'Excellent. This is 90%+ territory.':pct>=60?`Pass. Gap to 90%: ${Math.ceil(ord.length*0.9-t.sc)} more marks. Review the red ones.`:'Below 60%. Re-read Chapter 7 on the red topics, then try a new attempt.')}
+function submit(){clearInterval(tick);submitted=true;save();
+ const h=ls.get(KH,[]);if(!h.some(x=>x.when===when)){const tt=tally(ord);h.unshift({ord,left,when,pct:tt.sc/ord.length*100,r:tt.r,w:tt.w,s:tt.s});ls.set(KH,h.slice(0,20))}
+ uiMode();cur=0;showTime();result();show();drawHist();$('resView').scrollIntoView({behavior:'smooth'})}
+function drawHist(){const h=ls.get(KH,[]);$('hist').innerHTML=h.length?h.map((x,n)=>{const t=tally(x.ord);return `<tr><td>${fmtW(x.when)}</td><td>${t.sc.toFixed(2).replace(/\.00$/,'')} / ${x.ord.length}</td><td>${(t.sc/x.ord.length*100).toFixed(1)}%</td><td>${t.r} / ${t.w} / ${t.s}</td><td><button class="btn alt" data-h="${n}">Review answers</button></td></tr>`}).join(''):'<tr><td colspan="5">No finished attempts yet. Each one you submit is saved here with your answers.</td></tr>'}
+$('hist').onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=ls.get(KH,[])[+b.dataset.h];if(!x)return;
+ clearInterval(tick);viewing=true;ord=x.ord;left=x.left;when=x.when;submitted=true;cur=0;uiMode();showTime();result();show();window.scrollTo({top:0,behavior:'smooth'})};
+{const c=ls.get(K,null);if(c&&Array.isArray(c.ord)&&c.ord.every(o=>Q[o.i])){({ord,cur,left,submitted,when}=c);when=when||Date.now();uiMode();runTimer();if(submitted)result();show();drawHist()}else start()}
+}
+</script>
+</body>
+</html>

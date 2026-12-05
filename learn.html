@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NISM VIII Comeback</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly coach — short, plain, exam-focused
+   IDEA: a match-day training card for one exam on 14 Dec
+   PICTURE: a live payoff chart that redraws as you change strikes
+   COLOUR and TYPE: sky band, white, ink, orange for "watch this"; Outfit + Inter
+   LAYOUT: sky band with score maths, then plan, learn, decoder, practice, fast facts */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8f1fa);--mute:light-dark(#4b5d73,#9fb3c8);--sky:#4fb3e8;--skyd:light-dark(#1f7fb8,#7cc8f0);--band:light-dark(#4fb3e8,#123252);--bandink:light-dark(#0b1d33,#eaf5ff);--card:light-dark(#f3f8fc,#112540);--line:light-dark(#d6e4ef,#24405f);--or:#ff7a1a;--good:light-dark(#11804a,#4fd18b);--bad:light-dark(#c2361b,#ff8a70)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.1;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(32px,5vw,50px);font-weight:700}h2{font-size:clamp(26px,3.4vw,34px);font-weight:600}h3{font-size:19px;font-weight:600}
+p{margin:.3em 0 .8em;max-width:68ch}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:auto}
+.hero{background:var(--band);color:var(--bandink)}
+.hero .grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px;align-items:center}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.stat div{background:light-dark(#ffffffcc,#0b1726aa);border-radius:12px;padding:12px 14px}
+.stat b{display:block;font:600 clamp(26px,4vw,38px)/1 Outfit,sans-serif}
+.stat span{font-size:13px}
+.maths{background:light-dark(#fff,#0b1726);color:var(--ink);border-radius:16px;padding:20px}
+.bar{height:34px;border-radius:8px;display:flex;overflow:hidden;margin:8px 0;font-size:13px;font-weight:600}
+.bar i{display:flex;align-items:center;padding:0 8px;font-style:normal;color:#fff;white-space:nowrap}
+nav.scroll{display:flex;gap:6px;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+nav a{flex:none;color:var(--ink);text-decoration:none;padding:10px 14px;border-radius:999px;font-weight:600;font-size:15px}
+nav a:hover,nav a:focus-visible{background:var(--card)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px}
+.card{background:var(--card);border-radius:14px;padding:18px}
+.card ul{margin:.2em 0;padding-left:1.1em}.card li{margin:.25em 0}
+.ex{border-left:3px solid var(--or);padding:6px 10px;margin:10px 0 0;font-size:15px;background:light-dark(#fff4ec,#2a2014);border-radius:0 8px 8px 0}
+.plan{display:grid;gap:8px}
+.day{display:grid;grid-template-columns:44px 120px minmax(0,1fr);gap:12px;align-items:center;background:var(--card);border-radius:12px;padding:10px 14px}
+.day input{width:24px;height:24px;accent-color:var(--or)}
+.day b{font-family:Outfit,sans-serif}.day.done{opacity:.55}.day.today{outline:2px solid var(--or)}
+label.chk{display:flex;align-items:center;justify-content:center;min-height:44px;cursor:pointer}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.pill{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:10px 14px;font:600 15px Inter,sans-serif;cursor:pointer;min-height:44px}
+.pill[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pill:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.dec{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:22px}
+.fig{position:relative;min-height:340px;background:var(--card);border-radius:14px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legs{display:grid;gap:8px;margin:10px 0}
+.leg{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:end;font-size:14px}
+.leg label{display:grid;gap:2px;color:var(--mute);font-size:13px}
+input[type=number]{font:16px Inter,sans-serif;padding:9px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.kv div{background:var(--card);border-radius:10px;padding:10px}.kv small{display:block;color:var(--mute);font-size:13px}.kv b{font:600 18px Outfit,sans-serif;white-space:nowrap}
+.tip{font-size:15px;color:var(--mute)}
+button.btn{font:600 15px Inter,sans-serif;border:0;border-radius:10px;padding:12px 16px;min-height:44px;cursor:pointer;background:var(--ink);color:var(--bg)}
+button.alt{background:var(--card);color:var(--ink)}
+.score{display:flex;flex-wrap:wrap;gap:16px;align-items:center;background:var(--card);border-radius:12px;padding:12px 16px;margin-bottom:14px}
+@media(min-width:900px){.score{position:sticky;top:62px;z-index:4}}
+.score b{font:600 22px Outfit,sans-serif}
+.q{border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.q .opts{display:grid;gap:6px;margin:10px 0}
+.q button.o{text-align:left;font:15px/1.4 Inter,sans-serif;padding:11px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
+.q button.o.right{border-color:var(--good);background:light-dark(#e7f6ee,#0f2f22)}.q button.o.wrong{border-color:var(--bad);background:light-dark(#fdece8,#3a1912)}
+.q .why{font-size:15px;border-radius:10px;padding:10px 12px;background:var(--card)}
+.tag{display:inline-block;font-size:13px;font-weight:600;color:var(--skyd);margin-bottom:4px}
+table{border-collapse:collapse;width:100%}td,th{padding:10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{font-size:14px;color:var(--mute)}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}
+html{scroll-padding-top:72px}
+@media(max-width:820px){.hero .grid,.dec{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.day{grid-template-columns:44px minmax(0,1fr)}.day .what{grid-column:1/-1}.kv{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.leg{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.leg .nm{grid-column:1/-1}
+table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.fig path.pl{transition:d .3s}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+
+<header class="band hero"><div class="wrap grid">
+  <div>
+    <h1>NISM Series VIII: the 14 December comeback</h1>
+    <p>Equity Derivatives · 100 questions · 2 hours · pass mark 60 · every wrong answer costs 0.25. Built on the September 2026 workbook.</p>
+    <div class="stat">
+      <div><b id="dleft">–</b><span>days to exam</span></div>
+      <div><b>90+</b><span>your target</span></div>
+      <div><b id="pdone">0/11</b><span>plan days done</span></div>
+    </div>
+  </div>
+  <div class="maths">
+    <h3>Why 63 correct became 55</h3>
+    <div class="bar"><i style="width:63%;background:var(--good)">63 right</i><i style="width:32%;background:var(--bad)">32 wrong</i><i style="width:5%;background:#8a9bb0">5</i></div>
+    <p style="margin:6px 0">63 − (32 × 0.25) = <b>55</b>. You actually knew enough to pass. The guesses cost you 8 marks.</p>
+    <p class="tip" style="margin:0"><b style="color:var(--or)">New rule:</b> if you can't cut it down to 2 options, skip it. If you're 50/50, guessing is still worth it.</p>
+  </div>
+</div></header>
+
+<nav class="scroll" aria-label="Sections"><a href="index.html">← All tests</a><a href="#plan">11-day plan</a><a href="#learn">Learn</a><a href="#decoder">Strategy decoder</a><a href="#practice">Practice</a><a href="#facts">Fast facts</a></nav>
+
+<section class="band" id="plan"><div class="wrap">
+  <h2>11-day plan</h2>
+  <p class="tip">Tick each day when you finish it. Today's row is outlined.</p>
+  <div class="plan" id="planList"></div>
+</div></section>
+
+<section class="band" id="learn" style="padding-top:0"><div class="wrap">
+  <h2>Learn: only what the exam asks</h2>
+  <div class="cards" id="learnCards"></div>
+</div></section>
+
+<section class="band" id="decoder" style="background:var(--card)"><div class="wrap">
+  <h2>Strategy decoder</h2>
+  <p>This is for the "what should the trader do?" questions. Pick the market view and what they hold, then tap a strategy to see its payoff at expiry.</p>
+  <div class="dec">
+    <div>
+      <h3>1. What is the view?</h3>
+      <div class="pills" id="views"></div>
+      <h3>2. What do they hold?</h3>
+      <div class="pills" id="holds"></div>
+      <h3>3. Fitting strategies</h3>
+      <div class="pills" id="fits"></div>
+      <p class="tip"><b>Golden rule:</b> buy options when you expect a big move or want limited risk. Sell options when you expect no big move, because you earn premium but take bigger risk.</p>
+    </div>
+    <div style="background:var(--bg);border-radius:16px;padding:16px">
+      <h3 id="sName">Bull call spread</h3>
+      <p class="tip" id="sUse" style="margin:0 0 6px"></p>
+      <div class="fig" id="figBox"><svg id="pay" role="img" aria-label="Payoff at expiry"></svg></div>
+      <div class="kv"><div><small>Max profit</small><b id="mp">–</b></div><div><small>Max loss</small><b id="ml">–</b></div><div><small>Breakeven</small><b id="be">–</b></div></div>
+      <p class="tip" id="sRule" style="margin-top:10px"></p>
+      <div class="legs" id="legs"></div>
+      <p class="tip" style="font-size:13px">Sample stock at ₹1,000. Prices are per share, so multiply by the lot size for the rupee amount. Change any strike or premium and everything redraws.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="practice"><div class="wrap">
+  <h2>Practice: exam style, with negative marking</h2>
+  <p>Answer, or tap <b>Skip</b> if you can't get it down to 2 options. Scoring is +1 for right and −0.25 for wrong, just like the real exam.</p>
+  <div class="score" aria-live="polite"><span>Score <b id="sc">0</b></span><span>Right <b id="sr" style="color:var(--good)">0</b></span><span>Wrong <b id="sw" style="color:var(--bad)">0</b></span><span>Skipped <b id="ss">0</b></span><span id="spct" class="tip"></span><button class="btn alt" id="reset">Shuffle &amp; restart</button></div>
+  <div id="qs"></div>
+</div></section>
+
+<section class="band" id="facts" style="background:var(--card)"><div class="wrap">
+  <h2>Fast facts to memorise (read on Dec 13 night)</h2>
+  <table class="stack"><thead><tr><th>Topic</th><th>Fact</th></tr></thead><tbody id="factRows"></tbody></table>
+  <p class="tip" style="margin-top:14px">Figures come from the NISM workbook, September 2026 version. Rules change, so trust the workbook if anything differs. The test centre computer has Excel or LibreOffice for calculations.</p>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- countdown + plan ---------- */
+const now=new Date();const t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+const exam=new Date(2026,11,14);$('dleft').textContent=Math.max(0,Math.round((exam-t0)/864e5));
+const plan=[
+['Dec 3','Ch 3 · Futures basics','Forwards vs futures, contract value, margins, MTM, OI, basis'],
+['Dec 4','Ch 3 · Futures pricing & uses','Cost of carry, F = S·e^(rT), dividends, hedging with beta'],
+['Dec 5','Ch 4 · Options + Greeks','Call/put, moneyness, intrinsic/time value, payoffs, Greeks'],
+['Dec 6','Ch 5 · Single-leg & hedges','Long/short call & put, covered call, protective put, collar'],
+['Dec 7','Ch 5 · Spreads','Bull/bear spreads with calls & puts, butterfly, calendar'],
+['Dec 8','Ch 5 · Volatility & signals','Straddle, strangle, put-call parity, delta hedge, OI & PCR'],
+['Dec 9','Ch 6 · Trading mechanism','Lot rules, eligibility, corporate actions, costs, algo'],
+['Dec 10','Ch 7 · Clearing & risk','SPAN, ELM, MTM, position limits, MWPL, client funds'],
+['Dec 11','Ch 1, 2, 8, 9, 10','Basics, index, regulation, tax, sales practices, AML'],
+['Dec 12','Mock day 1','Do practice below twice, re-read wrong topics'],
+['Dec 13','Mock day 2 + fast facts','Light revision, sleep early']];
+let done=store.get('n8plan',[]);
+const drawPlan=()=>{const todayIx=Math.round((t0-new Date(2026,11,3))/864e5);
+ $('planList').innerHTML=plan.map((p,i)=>`<div class="day${done.includes(i)?' done':''}${i===todayIx?' today':''}"><label class="chk"><input type="checkbox" data-i="${i}" ${done.includes(i)?'checked':''} aria-label="Done ${p[0]}"></label><b>${p[0]}</b><div class="what"><b>${p[1]}</b><br><span class="tip">${p[2]}</span></div></div>`).join('');
+ $('pdone').textContent=done.length+'/11'};
+$('planList').addEventListener('change',e=>{const i=+e.target.dataset.i;done=e.target.checked?[...done,i]:done.filter(x=>x!==i);store.set('n8plan',done);drawPlan()});
+drawPlan();
+
+/* ---------- learn cards ---------- */
+const learn=[
+['Futures in 60 seconds',['A futures contract is an agreement to buy or sell later at a price fixed today. It is standardised and exchange-traded, and the clearing corp guarantees it.','Forwards are OTC and customised, so they carry counterparty risk.','<b>Contract value = futures price × lot size</b>','Payoff is a straight line: long gains when price rises, short gains when it falls.','<b>Basis = spot − futures.</b> Futures above spot means contango (negative basis). Spot above futures means backwardation (positive basis).','On expiry, futures price = spot price (convergence).'],'Long 1 lot Nifty fut at 24,000 (lot 65). It settles at 24,100, so MTM credit = 100 × 65 = ₹6,500.'],
+['Futures pricing',['Cost of carry: F = S × e^(rT)','With dividends: F = (S − PV of dividends) × e^(rT)','With dividend yield q: F = S × e^((r−q)T)','Futures above the fair price: buy cash, sell futures (cash-and-carry arbitrage).','Futures below the fair price: sell cash, buy futures (reverse arbitrage).'],'S = 1,000, r = 8%, 3 months: F = 1000 × e^(0.02) = ₹1,020.20'],
+['Hedging with beta',['Lots to hedge = (portfolio value × beta) ÷ (futures price × lot size)','Hold shares and fear a fall → SELL futures (short hedge).','Will buy shares later and fear a rise → BUY futures (long hedge).','Portfolio beta = weighted average of the stock betas. Round to whole lots.'],'₹50 lakh × 1.2 = ₹60 lakh. One lot = 24,000 × 65 = ₹15.6 lakh. 60 ÷ 15.6 = 3.85, so SELL 4 lots.'],
+['Options basics',['A call is the right to BUY; a put is the right to SELL. The buyer pays premium, and the seller receives it and carries the obligation.','Buyer: maximum loss = premium. Seller: maximum profit = premium.','Call ITM when spot > strike; put ITM when spot < strike; ATM when spot ≈ strike.','<b>Premium = intrinsic value + time value.</b> Call intrinsic = max(S − K, 0); put intrinsic = max(K − S, 0).','Index options are European (exercise only on expiry). Stock options are physically settled.'],'Stock 520, 500 call at 32: intrinsic 20, time value 12.'],
+['Greeks, made simple',['<b>Delta</b>: premium change per ₹1 move. Call 0 to 1, put −1 to 0, ATM ≈ ±0.5. Futures delta ≈ 1.','<b>Gamma</b>: how fast delta changes. Highest for ATM options near expiry.','<b>Theta</b>: daily time decay. It hurts buyers and helps sellers.','<b>Vega</b>: higher volatility pushes BOTH call and put premiums up. Vega is positive for long options.','<b>Rho</b>: higher interest rates raise calls and lower puts.'],'Delta hedge: short 500 calls with delta 0.6, so BUY 300 shares.'],
+['Payoff formulas (per share)',['Long call breakeven = K + premium','Long put breakeven = K − premium','Spread: max profit + max loss = the gap between strikes','Straddle/strangle breakevens = strikes ± total premium','Put-call parity: <b>C + PV(K) = P + S</b>'],'Bull call spread: buy 950C @70, sell 1050C @25. Net cost 45, so max profit = 100 − 45 = 55 and breakeven = 995.'],
+['Reading market signals',['Price ↑ + OI ↑ = long build-up (bullish)','Price ↑ + OI ↓ = short covering','Price ↓ + OI ↑ = short build-up (bearish)','Price ↓ + OI ↓ = long unwinding','PCR = put OI ÷ call OI. The book treats it as contrarian: above 1 is bullish, below 1 is bearish. Extremes signal reversals.','India VIX = expected volatility over the next 30 calendar days.'],'Put OI 8,000, call OI 12,000: PCR = 0.67, which reads bearish.'],
+['Trading & clearing',['Index lot sizing: contract value ₹15–20 lakh. Stock: ₹5–10 lakh. Lots reviewed every 6 months.','Margins: Initial (SPAN, worst of 16 scenarios) + ELM. MTM is settled daily in cash.','Calendar spread charge: 1.75% (index) or 2.2% (stock) of the far month contract.','MWPL = lower of 15% of free float and 65 × ADDV. Ban at 95%, trading resumes at 80% or below.','Stock position limit: client 10% of MWPL, TM prop 20%.'],'In a ban period you can only reduce positions, not add new ones.'],
+['Tax, law, investor protection',['Exchange-traded F&O income = non-speculative business income (section 43(5)). Losses carry forward 8 years and cannot be set off against salary.','FPIs: always capital gains, usually short-term.','STT: option sale 0.15% of premium (seller). Exercised option 0.15% of intrinsic value (buyer). Futures sale 0.05% (seller).','Turnover = sum of absolute profits and losses.','Broker resolves complaints within 21 calendar days, then SCORES 2.0 / SMARTODR.','STR within 7 days. CTR by the 15th of the next month (FIU-IND).'],'Idle client credit with no trade for 30 days must be returned on the next monthly settlement date.']];
+$('learnCards').innerHTML=learn.map(c=>`<article class="card"><h3>${c[0]}</h3><ul>${c[1].map(x=>`<li>${x}</li>`).join('')}</ul><div class="ex">${c[2]}</div></article>`).join('');
+
+/* ---------- strategy decoder ---------- */
+const views=[['bull','Strongly bullish'],['mbull','Mildly bullish'],['bear','Strongly bearish'],['mbear','Mildly bearish'],['vol','Big move, unsure which way'],['flat','Range-bound / no move']];
+const holds=[['none','Nothing'],['stock','Already holds shares'],['later','Will buy shares later']];
+const S=[
+{n:'Long call',v:['bull'],h:['none','later'],legs:[['C',1,1000,40]],use:'Expect a sharp rise and want limited risk.',r:'Max loss = premium. Profit unlimited. BE = K + premium.'},
+{n:'Long futures',v:['bull'],h:['none','later'],legs:[['F',1,1000,0]],use:'Bullish and fine with unlimited risk. Also the hedge for buying shares later.',r:'Linear payoff: every ₹1 rise is ₹1 profit.'},
+{n:'Short put',v:['mbull'],h:['none'],legs:[['P',-1,1000,35]],use:'Expect no fall. Earn the premium.',r:'Max profit = premium. Big loss if price crashes. BE = K − premium.'},
+{n:'Bull call spread',v:['mbull','bull'],h:['none'],legs:[['C',1,950,70],['C',-1,1050,25]],use:'Moderately bullish, want it cheaper than a plain call.',r:'Buy lower strike call, sell higher strike call. Net debit. Max profit = gap − debit.'},
+{n:'Bull put spread',v:['mbull'],h:['none'],legs:[['P',1,950,20],['P',-1,1050,65]],use:'Moderately bullish, want premium in hand (net credit).',r:'Buy lower put, sell higher put. Max profit = net credit.'},
+{n:'Long put',v:['bear'],h:['none'],legs:[['P',1,1000,35]],use:'Expect a sharp fall and want limited risk.',r:'Max loss = premium. BE = K − premium.'},
+{n:'Short futures',v:['bear'],h:['none','stock'],legs:[['F',-1,1000,0]],use:'Bearish, or hedging shares you already hold.',r:'Linear payoff: every ₹1 fall is ₹1 profit.'},
+{n:'Short call',v:['mbear'],h:['none'],legs:[['C',-1,1000,40]],use:'Expect no rise. Earn the premium.',r:'Max profit = premium. Loss is UNLIMITED if price rises.'},
+{n:'Bear put spread',v:['mbear','bear'],h:['none'],legs:[['P',1,1050,65],['P',-1,950,20]],use:'Moderately bearish, cheaper than a plain put.',r:'Buy higher put, sell lower put. Net debit.'},
+{n:'Bear call spread',v:['mbear'],h:['none'],legs:[['C',-1,950,70],['C',1,1050,25]],use:'Moderately bearish, want net credit.',r:'Sell lower call, buy higher call. Max profit = net credit.'},
+{n:'Long straddle',v:['vol'],h:['none'],legs:[['C',1,1000,40],['P',1,1000,35]],use:'Big move expected (results, budget), direction unknown.',r:'Buy call + put, same strike. BEs = K ± total premium.'},
+{n:'Long strangle',v:['vol'],h:['none'],legs:[['C',1,1050,20],['P',1,950,18]],use:'Big move expected. Cheaper than a straddle but needs a bigger move.',r:'Buy OTM call + OTM put.'},
+{n:'Short straddle',v:['flat'],h:['none'],legs:[['C',-1,1000,40],['P',-1,1000,35]],use:'Expect no move. Collect both premiums.',r:'Max profit = total premium. Unlimited risk.'},
+{n:'Short strangle',v:['flat'],h:['none'],legs:[['C',-1,1050,20],['P',-1,950,18]],use:'Expect a range. Wider safe zone than a short straddle.',r:'Sell OTM call + OTM put. Unlimited risk.'},
+{n:'Long call butterfly',v:['flat'],h:['none'],legs:[['C',1,950,70],['C',-2,1000,40],['C',1,1050,20]],use:'Expect no move, but want LIMITED risk.',r:'Buy 1 low, sell 2 middle, buy 1 high. Max profit at the middle strike.'},
+{n:'Covered call',v:['mbull','flat'],h:['stock'],legs:[['S',1,1000,0],['C',-1,1050,25]],use:'Holds shares, neutral to mildly bullish. Earn extra income.',r:'Own stock + sell OTM call. Upside capped at K + premium.'},
+{n:'Protective put',v:['bull','mbull','mbear'],h:['stock'],legs:[['S',1,1000,0],['P',1,950,18]],use:'Holds shares, fears a fall, wants to keep the upside (like insurance).',r:'Own stock + buy put. Max loss = (cost − K) + premium.'},
+{n:'Collar',v:['mbear','flat','mbull'],h:['stock'],legs:[['S',1,1000,0],['P',1,950,18],['C',-1,1050,25]],use:'Holds shares, wants cheap protection, accepts a capped upside.',r:'Own stock + buy put + sell call. Low or zero cost.'}];
+let vSel='mbull',hSel='none',cur=S[3];
+const nm={C:'Call',P:'Put',F:'Futures',S:'Stock'};
+const pill=(id,on,txt)=>`<button class="pill" data-k="${id}" aria-pressed="${on}">${txt}</button>`;
+const fits=()=>S.filter(s=>s.v.includes(vSel)&&s.h.includes(hSel));
+const drawPills=()=>{$('views').innerHTML=views.map(v=>pill(v[0],v[0]===vSel,v[1])).join('');$('holds').innerHTML=holds.map(h=>pill(h[0],h[0]===hSel,h[1])).join('');
+ const f=fits();$('fits').innerHTML=f.length?f.map(s=>pill(S.indexOf(s),s===cur,s.n)).join(''):'<span class="tip">No classic match. Try another view.</span>'};
+$('views').onclick=e=>{const b=e.target.closest('button');if(!b)return;vSel=b.dataset.k;const f=fits();if(f.length&&!f.includes(cur))load(f[0]);drawPills()};
+$('holds').onclick=e=>{const b=e.target.closest('button');if(!b)return;hSel=b.dataset.k;const f=fits();if(f.length&&!f.includes(cur))load(f[0]);drawPills()};
+$('fits').onclick=e=>{const b=e.target.closest('button');if(!b)return;load(S[+b.dataset.k]);drawPills()};
+const pay=(legs,x)=>legs.reduce((a,[k,q,K,p])=>a+q*(k==='C'?Math.max(x-K,0)-p:k==='P'?Math.max(K-x,0)-p:x-K),0);
+const f2=v=>'₹'+(Math.round(v*100)/100).toLocaleString('en-IN');
+function stats(legs){const hi=2000;let mx=-1e9,mn=1e9,be=[],prev=pay(legs,0);
+ for(let x=0;x<=hi;x+=0.5){const y=pay(legs,x);mx=Math.max(mx,y);mn=Math.min(mn,y);if(x>0&&((prev<0&&y>=0)||(prev>0&&y<=0))){const x0=x-0.5;be.push(x0+0.5*(-prev)/(y-prev))}prev=y}
+ const sl=pay(legs,hi+1)-pay(legs,hi);
+ return{mp:sl>1e-9?'Unlimited':f2(mx),ml:sl<-1e-9?'Unlimited':(mn>=0?'₹0':f2(-mn)+(Math.abs(pay(legs,0)-mn)<1e-6&&pay(legs,1)>pay(legs,0)?' (if price → 0)':'')),be:be.length?[...new Set(be.map(b=>Math.round(b*100)/100))].map(b=>b.toLocaleString('en-IN')).join(' & '):'None'}}
+function load(s){cur=s;$('sName').textContent=s.n;$('sUse').textContent=s.use;$('sRule').textContent=s.r;
+ $('legs').innerHTML=s.legs.map((l,i)=>`<div class="leg"><div class="nm"><b>${l[1]>0?'Buy':'Sell'} ${Math.abs(l[1])>1?Math.abs(l[1])+' × ':''}${nm[l[0]]}</b></div><label>${l[0]==='C'||l[0]==='P'?'Strike':'Entry price'}<input type="number" step="5" data-i="${i}" data-f="2" value="${l[2]}"></label>${l[0]==='C'||l[0]==='P'?`<label>Premium<input type="number" step="1" min="0" data-i="${i}" data-f="3" value="${l[3]}"></label>`:'<span></span>'}</div>`).join('');draw()}
+$('legs').addEventListener('input',e=>{const t=e.target;if(t.dataset.i==null)return;const v=parseFloat(t.value);if(isNaN(v))return;cur.legs[+t.dataset.i][+t.dataset.f]=v;draw()});
+const svg=$('pay');
+function draw(){const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;const L=cur.legs,st=stats(L);
+ $('mp').textContent=st.mp;$('ml').textContent=st.ml;$('be').textContent=st.be;
+ const Ks=L.map(l=>l[2]),mid=(Math.min(...Ks)+Math.max(...Ks))/2,span=Math.max(150,(Math.max(...Ks)-Math.min(...Ks))*1.6+120);
+ const x0=Math.max(0,mid-span),x1=mid+span,pts=[];for(let i=0;i<=200;i++){const x=x0+(x1-x0)*i/200;pts.push([x,pay(L,x)])}
+ let y0=Math.min(...pts.map(p=>p[1])),y1=Math.max(...pts.map(p=>p[1]));const pad=(y1-y0||50)*.15;y0-=pad;y1+=pad;if(y0>0)y0=-pad;if(y1<0)y1=pad;
+ const m={l:W<520?8:48,r:10,t:14,b:28},X=x=>m.l+(x-x0)/(x1-x0)*(W-m.l-m.r),Y=y=>m.t+(y1-y)/(y1-y0)*(H-m.t-m.b);
+ const d=pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('');
+ const zy=Y(0);let tk='';const step=span>400?200:span>200?100:50;
+ for(let x=Math.ceil(x0/step)*step;x<=x1;x+=step)tk+=`<text x="${X(x)}" y="${H-8}" font-size="12" text-anchor="middle" fill="currentColor" opacity=".6">${x}</text>`;
+ const yl=W<520?'':[y1-pad,0,y0+pad].map(v=>`<text x="${m.l-6}" y="${Y(v)+4}" font-size="12" text-anchor="end" fill="currentColor" opacity=".6">${Math.round(v)}</text>`).join('');
+ const bes=st.be==='None'?[]:st.be.split(' & ').map(b=>parseFloat(b.replace(/,/g,'')));
+ svg.innerHTML=`<defs><clipPath id="up"><rect x="0" y="0" width="${W}" height="${zy}"/></clipPath><clipPath id="dn"><rect x="0" y="${zy}" width="${W}" height="${H}"/></clipPath></defs>
+ <path d="${d}L${X(x1)},${zy}L${X(x0)},${zy}Z" fill="#11a35b" opacity=".18" clip-path="url(#up)"/><path d="${d}L${X(x1)},${zy}L${X(x0)},${zy}Z" fill="#e0482a" opacity=".18" clip-path="url(#dn)"/>
+ <line x1="${m.l}" x2="${W-m.r}" y1="${zy}" y2="${zy}" stroke="currentColor" opacity=".4"/>
+ ${Ks.map(k=>`<line x1="${X(k)}" x2="${X(k)}" y1="${m.t}" y2="${H-m.b}" stroke="#4fb3e8" stroke-dasharray="3 4"/>`).join('')}
+ <path class="pl" d="${d}" fill="none" stroke="#ff7a1a" stroke-width="3" stroke-linejoin="round"/>
+ ${bes.filter(b=>b>=x0&&b<=x1).map(b=>`<circle cx="${X(b)}" cy="${zy}" r="5" fill="var(--bg)" stroke="#ff7a1a" stroke-width="2.5"/>`).join('')}
+ ${tk}${yl}<text x="${W-m.r-4}" y="${m.t+12}" font-size="12" text-anchor="end" fill="currentColor" opacity=".6">profit ↑ · price at expiry →</text>`}
+const ro=new ResizeObserver(draw);ro.observe(svg);
+load(cur);drawPills();
+
+/* ---------- practice ---------- */
+const Q=[
+['Strategy','An investor expects Nifty to rise moderately and wants to reduce the cost of buying a call. Which strategy fits best?',['Bull call spread','Long straddle','Short call','Bear put spread'],0,'Moderately bullish + lower cost = buy lower strike call, sell higher strike call (bull call spread).'],
+['Strategy','A fund holds a large stock portfolio and fears a fall in the next month. It does not want to sell the shares. The most direct hedge is to:',['Sell index futures','Buy index futures','Sell put options','Buy call options'],0,'Holding shares and fearing a fall calls for a short hedge, so you sell futures (or buy puts).'],
+['Strategy','A trader expects a big move in a stock after quarterly results but does not know the direction. Which strategy suits him?',['Long straddle','Short straddle','Covered call','Bull put spread'],0,'Big move with unknown direction: buy both a call and a put (long straddle or strangle).'],
+['Strategy','An investor owns shares and is neutral to mildly bullish. She wants extra income from them. She should:',['Sell an OTM call (covered call)','Buy an OTM put','Sell futures','Buy an ATM call'],0,'Covered call = own the stock + sell a call. It earns premium, but the upside is capped.'],
+['Strategy','A trader expects the market to stay range-bound but wants his maximum loss to be limited. Best choice:',['Long call butterfly','Short straddle','Short strangle','Long strangle'],0,'Short straddle and short strangle have unlimited risk. A butterfly profits in a range with limited risk.'],
+['Strategy','A company will buy shares of XYZ in two months and fears the price will rise by then. It should:',['Buy XYZ futures','Sell XYZ futures','Sell XYZ calls','Buy XYZ puts'],0,'Fear of a rise before you buy calls for a long hedge: buy futures (or buy calls).'],
+['Numerical','Buy 950 call at ₹70, sell 1050 call at ₹25 (same expiry). What is the maximum profit per share?',['₹55','₹45','₹100','₹95'],0,'Net debit = 70 − 25 = 45. Max profit = (1050 − 950) − 45 = 55.'],
+['Numerical','Same bull call spread (buy 950C @70, sell 1050C @25). Breakeven at expiry is:',['₹995','₹1,020','₹1,045','₹975'],0,'Breakeven = lower strike + net debit = 950 + 45 = 995.'],
+['Numerical','Long straddle at strike 1000: call premium ₹40, put premium ₹35. The breakeven points are:',['925 and 1075','960 and 1040','965 and 1035','900 and 1100'],0,'Total premium = 75, so the breakevens are 1000 ± 75.'],
+['Numerical','You own a stock bought at ₹1,000 and sell a 1050 call for ₹25. What is the maximum profit per share?',['₹75','₹50','₹25','Unlimited'],0,'Stock gain up to 1050 is ₹50, plus the ₹25 premium, giving ₹75. Above 1050 the call caps it.'],
+['Numerical','Stock bought at ₹1,000, protected with a 950 put bought for ₹18. What is the maximum loss per share?',['₹68','₹50','₹18','₹32'],0,'Loss down to 950 is 50, plus premium 18, giving 68. Below 950 the put covers you.'],
+['Numerical','Spot ₹1,000, risk-free rate 8% p.a., no dividend, 3 months to expiry. Fair futures price (continuous compounding):',['₹1,020.20','₹1,080.00','₹1,008.00','₹1,000.00'],0,'F = S × e^(rT) = 1000 × e^(0.08 × 0.25) = 1000 × e^0.02 ≈ 1020.20.'],
+['Numerical','Portfolio ₹50 lakh, beta 1.2. Nifty futures at 24,000, lot 65. To hedge fully you should:',['Sell 4 lots','Buy 4 lots','Sell 3 lots','Buy 5 lots'],0,'(50 lakh × 1.2) ÷ (24,000 × 65) = 60 lakh ÷ 15.6 lakh = 3.85, which rounds to 4 lots. You SELL because you are hedging a long portfolio.'],
+['Numerical','Stock at ₹520. A 500 strike call trades at ₹32. Its time value is:',['₹12','₹20','₹32','₹52'],0,'Intrinsic = 520 − 500 = 20. Time value = 32 − 20 = 12.'],
+['Numerical','Put-call parity: call = ₹12, spot = ₹105, PV of strike = ₹98. The fair put price is:',['₹5','₹19','₹12','₹7'],0,'C + PV(K) = P + S, so P = 12 + 98 − 105 = 5.'],
+['Numerical','A trader is short 500 call options with delta 0.6. To be delta-neutral he must:',['Buy 300 shares','Sell 300 shares','Buy 500 shares','Sell 200 shares'],0,'Short calls have delta −300 (500 × 0.6). Buying 300 shares (+300) neutralises it.'],
+['Numerical','Long 1 lot Nifty futures at 24,000 (lot 65). Today\'s settlement price is 24,100. The MTM for the day is:',['+₹6,500','−₹6,500','+₹100','+₹1,560'],0,'(24,100 − 24,000) × 65 = ₹6,500 credited.'],
+['Numerical','Buy 1 × 950C @70, sell 2 × 1000C @40, buy 1 × 1050C @20. What is the max profit at expiry?',['₹40','₹50','₹10','₹60'],0,'Net debit = 70 + 20 − 80 = 10. Max profit at 1000 = (1000 − 950) − 10 = 40.'],
+['Concept','Put OI is 8,000 and call OI is 12,000. PCR and its usual reading per the workbook:',['0.67, bearish','1.5, bullish','0.67, bullish','1.5, bearish'],0,'PCR = 8000 / 12000 = 0.67. Below 1 is read as bearish (option sellers don\'t expect a rise).'],
+['Concept','The futures price is rising while open interest is falling. This usually indicates:',['Short covering','Long build-up','Short build-up','Long unwinding'],0,'Price up + OI down means shorts are closing their positions: short covering.'],
+['Concept','Which statement about Vega is correct?',['Higher volatility increases both call and put premiums','Higher volatility increases calls but reduces puts','Vega is negative for a long call','Vega matters only for futures'],0,'Vega is positive for both long calls and long puts.'],
+['Concept','For an option BUYER, time decay (theta) is:',['Harmful: the premium erodes every day','Helpful','Irrelevant','Helpful only for puts'],0,'Theta works against buyers and in favour of sellers.'],
+['Concept','When the futures price is above the spot price, the basis is:',['Negative (contango)','Positive (backwardation)','Zero','Undefined'],0,'Basis = spot − futures. Futures above spot gives a negative basis, which is contango.'],
+['Concept','The maximum loss for the WRITER (seller) of a naked call is:',['Unlimited','The premium received','Strike − premium','Zero'],0,'The price can rise without limit, so a short call has unlimited loss.'],
+['Rules','A stock enters the F&O ban period when market-wide open interest exceeds what % of MWPL?',['95%','80%','90%','100%'],0,'Ban at 95%. Normal trading resumes when OI falls to 80% or below.'],
+['Rules','The position limit for a client in a single stock\'s derivatives is:',['10% of MWPL','20% of MWPL','30% of MWPL','15% of MWPL'],0,'Client / MF scheme: 10% of MWPL per exchange. TM prop: 20%.'],
+['Rules','SPAN calculates initial margin by evaluating the portfolio under how many scenarios?',['16','8','12','20'],0,'SPAN uses 16 risk scenarios and takes the worst scenario loss.'],
+['Rules','Index derivative lot sizes are set so the contract value on review day is between:',['₹15 lakh and ₹20 lakh','₹5 lakh and ₹10 lakh','₹10 lakh and ₹15 lakh','₹2 lakh and ₹5 lakh'],0,'Index: ₹15–20 lakh. Stock derivatives: ₹5–10 lakh.'],
+['Rules','STT on the sale of an option (not exercised) is charged at:',['0.15% of premium, paid by seller','0.05% of premium, paid by buyer','0.15% of strike value, paid by seller','0.1% of premium, paid by both'],0,'From April 1, 2026: 0.15% of premium, paid by the seller. Futures sale: 0.05% (seller).'],
+['Tax','For an Indian resident, profit from exchange-traded equity derivatives is taxed as:',['Non-speculative business income','Speculative business income','Short-term capital gains','Income from other sources'],0,'Section 43(5) excludes recognised-exchange derivatives from "speculative", so it is normal business income.'],
+['Tax','An unabsorbed loss from exchange-traded F&O can be carried forward for:',['8 assessment years','4 years','Unlimited years','It cannot be carried forward'],0,'Up to 8 assessment years, set off only against non-speculative business income, and only if the return is filed on time.'],
+['Rules','A trading member must resolve an investor complaint within:',['21 calendar days','30 days','7 days','45 days'],0,'21 calendar days. After that the investor can go to SCORES 2.0 or SMARTODR.'],
+['Rules','A Suspicious Transaction Report must be filed with FIU-IND within:',['7 days of concluding it is suspicious','15th of next month','30 days','24 hours'],0,'STR within 7 days. CTR and NTR are due by the 15th of the following month.'],
+['Concept','India VIX measures the market\'s expected volatility over the next:',['30 calendar days','7 days','90 days','1 year'],0,'India VIX gives the expected volatility over the next 30 calendar days.']];
+let order=[],ans={};
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function setup(){order=shuffle(Q.map((_,i)=>i)).map(i=>({i,map:shuffle([0,1,2,3])}));ans={};renderQ()}
+function tally(){let r=0,w=0,s=0;for(const k in ans){if(ans[k]==='skip')s++;else if(ans[k])r++;else w++}
+ $('sr').textContent=r;$('sw').textContent=w;$('ss').textContent=s;$('sc').textContent=(r-w*0.25).toFixed(2).replace(/\.00$/,'');
+ const n=r+w+s;$('spct').textContent=n?`${n}/${Q.length} done · ${Math.round((r-w*0.25)/n*100)}% on attempted`:''}
+function renderQ(){$('qs').innerHTML=order.map((o,n)=>{const q=Q[o.i],a=ans[n];const done=a!==undefined;
+ return `<div class="q"><span class="tag">${n+1}. ${q[0]}</span><div>${esc(q[1])}</div><div class="opts">${o.map.map(oi=>{let c='';if(done&&a!=='skip'){if(oi===q[3])c=' right';else if(a===false&&oi===o.pick)c=' wrong'}else if(a==='skip'&&oi===q[3])c=' right';
+ return `<button class="o${c}" data-n="${n}" data-o="${oi}" ${done?'disabled':''}>${esc(q[2][oi])}</button>`}).join('')}</div>
+ ${done?`<div class="why"><b>${a==='skip'?'Skipped (0)':a?'Correct (+1)':'Wrong (−0.25)'}</b> · ${esc(q[4])}</div>`:`<button class="btn alt" data-n="${n}" data-skip="1">Skip</button>`}</div>`}).join('');tally()}
+$('qs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const n=+b.dataset.n,o=order[n];
+ if(b.dataset.skip)ans[n]='skip';else{o.pick=+b.dataset.o;ans[n]=o.pick===Q[o.i][3]}
+ const y=window.scrollY;renderQ();window.scrollTo(0,y)});
+$('reset').onclick=setup;setup();
+
+/* ---------- fast facts ---------- */
+const facts=[['Exam','100 Q × 1 mark, 2 hours, pass 60%, negative 0.25 per wrong'],['Expiry','NSE monthly & weekly: Tuesday (Nifty). BSE: Thursday (Sensex). Check the workbook\'s exchange table'],['Lot size','Index ₹15–20 lakh (lot multiple of 5, min 10); stock ₹5–10 lakh (multiple of 25, min 50); reviewed every 6 months'],['Futures price','F = S·e^(rT); with dividends F = (S − PV div)·e^(rT)'],['Basis','Spot − futures; contango = negative basis; backwardation = positive'],['Parity','C + PV(K) = P + S'],['Breakevens','Long call K + prem · long put K − prem · straddle K ± total prem'],['Greeks','Δ call 0→1, put −1→0, ATM ≈ 0.5 · Γ max ATM near expiry · Θ hurts buyers · ν + for long options · ρ + calls, − puts'],['Margins','Initial (SPAN, 16 scenarios) + ELM; MTM daily in cash; calendar spread charge 1.75% index / 2.2% stock (far month)'],['MWPL','Lower of 15% free float and 65 × ADDV (floor 10% free float); ban > 95%, resume ≤ 80%; recalculated every 3 months'],['Stock limits','Client 10% MWPL · TM prop 20% · TM/FPI-I/MF 30%'],['Index limits','No market-wide limit. Index futures, clients/TM prop: higher of 15% futures OI or ₹500 cr. TM (prop+client): ₹7,500 cr'],['STT','Option sale 0.15% premium (seller) · exercised 0.15% intrinsic (buyer) · futures sale 0.05% (seller) · physical delivery 0.1% both sides'],['Tax','Non-speculative business income; loss carried forward 8 yrs; not against salary; FPI = STCG'],['Tax audit','Turnover = sum of absolute profits and losses · up to ₹3 cr: audit only if loss / profit below 6% (presumptive conditions) · ₹3–10 cr: no audit (digital trades) · above ₹10 cr: audit'],['Client funds','Running account settled monthly/quarterly (first Fri/Sat); credit idle 30 days must be returned'],['Grievance','Broker 21 calendar days → SCORES 2.0 (two-level review) / SMARTODR'],['AML','STR within 7 days; CTR & NTR by 15th of next month to FIU-IND'],['Signals','PCR = put OI ÷ call OI (below 1 bearish, above 1 bullish; extremes contrarian) · India VIX = next 30 days']];
+$('factRows').innerHTML=facts.map(f=>`<tr><td><b>${f[0]}</b></td><td>${f[1]}</td></tr>`).join('');
+}
+</script>
+</body>
+</html>

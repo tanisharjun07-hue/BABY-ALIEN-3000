@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mock Ch 6 Trading</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: strict exam hall: calm, no hints until submit
+   IDEA: the NISM test-centre screen, with a question palette, timer, and mark-for-review
+   PICTURE: the live question panel with its numbered palette
+   COLOUR and TYPE: sky band, white, ink, orange for marked; Outfit + Inter
+   LAYOUT: top bar with timer, question left, palette right, result + review after submit */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8f1fa);--mute:light-dark(#4b5d73,#9fb3c8);--band:light-dark(#4fb3e8,#123252);--bandink:light-dark(#0b1d33,#eaf5ff);--card:light-dark(#f3f8fc,#112540);--line:light-dark(#d6e4ef,#24405f);--or:#ff7a1a;--good:light-dark(#11804a,#4fd18b);--bad:light-dark(#c2361b,#ff8a70);--sel:light-dark(#10223a,#e8f1fa)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.1;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(28px,4.4vw,44px)}h2{font-size:clamp(24px,3vw,32px)}h3{font-size:19px}
+.band{padding:clamp(22px,3.4vw,44px) max(5vw,16px)}.wrap{max-width:1180px;margin:auto}
+.top{background:var(--band);color:var(--bandink)}
+.top .row{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between}
+.timer{font:700 clamp(30px,5vw,44px)/1 Outfit,sans-serif;white-space:nowrap}
+.timer.low{color:light-dark(#8a1c00,#ffb38a)}
+.rules{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:14px}
+.rules span{background:light-dark(#ffffffcc,#0b1726aa);border-radius:999px;padding:6px 12px}
+.exam{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;align-items:start}
+.qbox{background:var(--card);border-radius:16px;padding:20px}
+.qn{font-size:14px;color:var(--mute);font-weight:600}
+.qt{font-size:18px;margin:6px 0 14px;white-space:pre-line}
+.opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;font:16px/1.45 Inter,sans-serif;padding:12px 14px;margin-bottom:8px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-height:48px}
+.opt b{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line);font-size:13px}
+.opt[aria-pressed=true]{border-color:var(--sel)}.opt[aria-pressed=true] b{background:var(--sel);color:var(--bg);border-color:var(--sel)}
+.opt.right{border-color:var(--good);background:light-dark(#e7f6ee,#0f2f22)}.opt.wrong{border-color:var(--bad);background:light-dark(#fdece8,#3a1912)}
+.nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+button.btn{font:600 15px Inter,sans-serif;border:0;border-radius:10px;padding:12px 16px;min-height:44px;cursor:pointer;background:var(--ink);color:var(--bg)}
+button.alt{background:var(--bg);color:var(--ink);border:1.5px solid var(--line)}
+button.mk[aria-pressed=true]{background:var(--or);color:#fff;border-color:var(--or)}
+button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.pal{background:var(--card);border-radius:16px;padding:16px}
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:10px 0}
+.grid button{min-height:44px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer}
+.grid .a{background:var(--ink);color:var(--bg);border-color:var(--ink)}.grid .m{border-color:var(--or);box-shadow:inset 0 -4px 0 var(--or)}.grid .c{outline:2px solid var(--or);outline-offset:1px}
+.grid .r{background:var(--good);border-color:var(--good);color:#fff}.grid .w{background:var(--bad);border-color:var(--bad);color:#fff}
+.legend{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.why{margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--bg);border-left:3px solid var(--or);font-size:15px}
+.res{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0 18px}
+.res div{background:var(--card);border-radius:12px;padding:12px}.res b{display:block;font:700 clamp(24px,4vw,34px)/1 Outfit,sans-serif}.res span{font-size:13px;color:var(--mute)}
+.verdict{font:600 20px Outfit,sans-serif}
+.hide{display:none!important}
+#hist td{padding:8px;border-top:1px solid var(--line);white-space:nowrap}
+.dlg{position:fixed;inset:0;background:#0008;display:grid;place-items:center;padding:16px;z-index:9}
+.dlg>div{background:var(--bg);border-radius:16px;padding:20px;max-width:420px}
+@media(max-width:820px){.exam{grid-template-columns:minmax(0,1fr)}.grid{grid-template-columns:repeat(8,minmax(0,1fr))}}
+@media(max-width:600px){.res{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+</style></head><body>
+
+<header class="band top"><div class="wrap row">
+  <div><a href="index.html" style="color:inherit;font-weight:600;display:inline-block;padding:8px 0;margin-bottom:6px">← All tests</a><h1>Mock test: Chapter 6 · Trading mechanism</h1>
+  <div>Members, orders, price bands, eligibility, corporate actions, costs, algo · NISM Series VIII</div>
+  <div class="rules"><span>35 questions</span><span>42 minutes</span><span>+1 right</span><span>−0.25 wrong</span><span>Skip = 0</span><span>Answers shown only after submit</span></div></div>
+  <div><div style="font-size:13px">Time left</div><div class="timer" id="tm" aria-live="off">42:00</div></div>
+</div></header>
+
+<main class="band"><div class="wrap">
+  <section id="examView" class="exam">
+    <div class="qbox">
+      <div class="qn" id="qn"></div>
+      <div class="qt" id="qt"></div>
+      <div id="opts"></div>
+      <div id="why"></div>
+      <div class="nav">
+        <button class="btn alt" id="prev">Previous</button>
+        <button class="btn alt" id="clr">Clear answer</button>
+        <button class="btn alt mk" id="mk" aria-pressed="false">Mark for review</button>
+        <button class="btn" id="next">Save &amp; next</button>
+      </div>
+    </div>
+    <aside class="pal">
+      <h3>Question palette</h3>
+      <div class="grid" id="grid"></div>
+      <div class="legend" id="legend"><span>■ Dark = answered · orange line = marked for review · outline = current</span><span id="cnt"></span></div>
+      <div class="nav"><button class="btn" id="sub" style="width:100%">Submit test</button><button class="btn alt hide" id="again" style="width:100%">New attempt (shuffled)</button></div>
+    </aside>
+  </section>
+  <section id="resView" class="hide" style="margin-top:26px">
+    <h2>Result</h2>
+    <div class="verdict" id="verdict"></div>
+    <div class="res" id="res"></div>
+    <p>Tap any palette number to review that question with your answer, the correct answer and the reason. Green = right, red = wrong, plain = skipped.</p>
+  </section>
+  <section style="margin-top:30px">
+    <h2>Saved attempts</h2>
+    <p style="color:var(--mute);font-size:15px">Answers save automatically on this device and browser. A test in progress continues after a reload, with the timer where it stopped.</p>
+    <div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%"><thead><tr><th style="text-align:left;padding:8px">When</th><th style="text-align:left;padding:8px">Score</th><th style="text-align:left;padding:8px">%</th><th style="text-align:left;padding:8px">Right / wrong / skipped</th><th></th></tr></thead><tbody id="hist"></tbody></table></div>
+  </section>
+</div></main>
+<div class="dlg hide" id="dlg"><div><h3>Submit the test?</h3><p id="dlgTxt"></p><div class="nav"><button class="btn" id="yes">Submit</button><button class="btn alt" id="no">Keep going</button></div></div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* [question, [options], correct index, explanation] */
+const Q=[
+[
+"Equity derivatives trading in India is:",
+[
+"Electronic, screen-based and order-driven",
+"Open outcry in a trading pit",
+"Quote-driven by market makers only",
+"Over-the-counter by telephone"
+],
+0,
+"All exchanges provide fully automated, screen-based, order-driven trading."
+],
+[
+"An 'Only Trading Member':",
+[
+"Can trade but must clear and settle through a Trading-cum-Clearing Member or Professional Clearing Member",
+"Can clear trades of other members",
+"Can only clear, not trade",
+"Needs no clearing arrangement"
+],
+0,
+"Only TMs have no clearing and settlement rights."
+],
+[
+"A Professional Clearing Member (PCM) is:",
+[
+"Not a trading member; typically a bank or custodian that clears for TMs and custodial participants",
+"A trading member who clears only his own trades",
+"A client of a trading member",
+"An authorised person of a broker"
+],
+0,
+"PCMs clear and settle; they do not trade on the exchange."
+],
+[
+"A Trading-cum-Self Clearing Member can clear and settle:",
+[
+"Only its own proprietary trades and its clients' trades",
+"Trades of other trading members too",
+"Only custodial participants' trades",
+"Nothing; it must use a PCM"
+],
+0,
+"SCMs cannot clear trades of other TMs or custodial participants."
+],
+[
+"A Custodian Participant (CP) code allows an entity to:",
+[
+"Trade through multiple brokers but settle through a single clearing member",
+"Become a trading member",
+"Avoid paying margins",
+"Trade without a PAN"
+],
+0,
+"The CP code is issued by the clearing corporation."
+],
+[
+"An Authorised Person (AP) is:",
+[
+"Appointed by a stock broker with exchange approval; the broker is responsible for the AP's acts",
+"A member of the stock exchange",
+"Appointed directly by SEBI with no broker link",
+"Allowed to clear trades"
+],
+0,
+"AP approval is segment-specific, and the TM is liable for the AP's acts."
+],
+[
+"SEBI permits stock exchanges to set equity derivatives trading hours between:",
+[
+"9:00 AM and 11:55 PM",
+"9:15 AM and 3:30 PM only",
+"9:00 AM and 5:00 PM",
+"24 hours"
+],
+0,
+"This is permitted if risk management and infrastructure support it."
+],
+[
+"In the derivatives pre-open session, between 9:05 and 9:10 AM:",
+[
+"Only limit orders can be entered, modified or cancelled",
+"Market and limit orders can both be modified",
+"Orders are matched",
+"No orders are allowed"
+],
+0,
+"From 9:00 to 9:05 both order types are allowed. From 9:05 to 9:10 it is limit orders only, with random closure in the last 2 minutes."
+],
+[
+"The pre-open session in derivatives applies to:",
+[
+"Current-month futures (stock and index), extended to next-month futures in the last 5 trading days before expiry",
+"All options contracts",
+"Far-month futures only",
+"Only index options on expiry day"
+],
+0,
+"It uses a call auction from 9:00 to 9:15 AM."
+],
+[
+"In the trading system's user hierarchy, who can set exposure limits for branches?",
+[
+"Corporate Manager",
+"Branch Manager",
+"Dealer",
+"Clearing Member"
+],
+0,
+"A dealer can only see his own orders and trades."
+],
+[
+"An Immediate or Cancel (IOC) order:",
+[
+"Can be partly matched; the unmatched part is cancelled immediately",
+"Stays in the book till end of day",
+"Must be fully matched or it is rejected",
+"Is converted to a market order"
+],
+0,
+"This is a time condition."
+],
+[
+"A trader places a stop-loss SELL limit order. Which combination is valid?",
+[
+"Trigger ₹95, limit ₹92",
+"Trigger ₹95, limit ₹98",
+"Trigger ₹92, limit ₹95",
+"Trigger ₹100, limit ₹105"
+],
+0,
+"For a stop-loss sell, the limit price must be at or below the trigger price."
+],
+[
+"A BUY limit order at ₹200 can be executed at:",
+[
+"₹200 or lower",
+"₹200 or higher",
+"Only ₹200 exactly",
+"Any market price"
+],
+0,
+"A limit order executes at the limit or better: lower for a buy, higher for a sell."
+],
+[
+"In continuous order matching, which statement is correct?",
+[
+"Orders match on price-time priority at the passive order's price; quantity is not a factor",
+"Larger orders get priority",
+"Orders match at the active order's price",
+"Time has no role in priority"
+],
+0,
+"Best price first, then earliest time. The trade price is the passive order's price."
+],
+[
+"In a call auction, the equilibrium price is the price at which:",
+[
+"The maximum quantity can be traded",
+"The highest buy order is placed",
+"The previous close is reached",
+"The fewest orders are entered"
+],
+0,
+"Ties are broken by minimum unmatched quantity, then by closeness to the reference price."
+],
+[
+"The operating price range for index and stock futures (to prevent erroneous orders) is set at:",
+[
+"10% of the base price",
+"5% of the base price",
+"20% of the base price",
+"No limit at all"
+],
+0,
+"There is no daily price range for futures, but the operating range is kept at 10% of base price."
+],
+[
+"Under the dynamic price band rules, the band is flexed from 10% to 15% when, on each side, there are at least:",
+[
+"50 trades from 10 different UCCs and 3 brokers at or above 9.90%",
+"10 trades from 5 UCCs at 10%",
+"100 trades from any client",
+"50 trades from a single broker"
+],
+0,
+"The same conditions at 14.90% flex the band again to 20%."
+],
+[
+"For the FIRST TWO flexes of a price band, the band moves by:",
+[
+"5% of yesterday's close, after a 15-minute cooling-off period",
+"3%, after a 30-minute cooling-off",
+"2%, after a 60-minute cooling-off",
+"10%, with no cooling-off"
+],
+0,
+"Cooling-off is 5 minutes if triggered in the last half hour. Next two flexes are 3% with 30 minutes, then 2% with 60 minutes."
+],
+[
+"Yesterday's close was ₹100 with a band of ₹90–110. The upper band is flexed to ₹115. Now:",
+[
+"The lower band moves to ₹95 and orders between ₹90 and ₹95 are cancelled",
+"The lower band stays at ₹90",
+"The lower band moves to ₹85",
+"All pending orders are cancelled"
+],
+0,
+"Both sides move together in the direction of the trend."
+],
+[
+"During the Closing Auction Session period, stock futures have a price band of:",
+[
+"±3% of the reference price (VWAP of 3:00–3:15 pm)",
+"±10% of the base price",
+"±5% of the previous close",
+"No band at all"
+],
+0,
+"Dynamic flexing does not apply from 3:15 to 3:40 pm."
+],
+[
+"Brokers must keep evidence of client orders (phone recording, email and so on) for a minimum of:",
+[
+"3 years (the arbitration period), or until a dispute is resolved",
+"6 months",
+"1 year",
+"10 years"
+],
+0,
+"Records must be kept longer if a dispute is pending or SEBI asks."
+],
+[
+"Which client code modification is NEVER allowed?",
+[
+"Changing a proprietary trade into a client trade",
+"Correcting a genuine client code entry error",
+"Changing between schemes of the same institution",
+"Shifting a trade to the error account and liquidating it"
+],
+0,
+"Pro-to-client (or client-to-pro) modification is not permitted."
+],
+[
+"A trade annulment request must normally be made within:",
+[
+"30 minutes of the trade (exceptionally up to 60 minutes)",
+"1 trading day",
+"2 hours",
+"15 minutes"
+],
+0,
+"The fee is 5% of trade value (minimum ₹1 lakh, maximum ₹10 lakh), credited to the Investor Protection Fund."
+],
+[
+"Which is NOT a stock eligibility criterion for F&O?",
+[
+"Average daily delivery value of at least ₹10 crore",
+"Among the top 500 stocks by market cap and traded value",
+"Median quarter-sigma order size at least ₹75 lakh",
+"MWPL at least ₹1,500 crore"
+],
+0,
+"The delivery value criterion is ₹35 crore, not ₹10 crore. All criteria must hold for 6 continuous months."
+],
+[
+"A stock exits the F&O segment if it fails the eligibility criteria for a continuous period of:",
+[
+"3 months",
+"1 month",
+"6 months",
+"12 months"
+],
+0,
+"This applies only to stocks that have completed 6 months since introduction."
+],
+[
+"For F&O on an index, eligible stocks must make up at least what weight, and no single ineligible stock can exceed what weight?",
+[
+"80%; 5%",
+"50%; 10%",
+"90%; 2%",
+"75%; 20%"
+],
+0,
+"Non-benchmark indices also need at least 14 constituents, top weight ≤ 20%, and top 3 ≤ 45%."
+],
+[
+"A 1:1 bonus is declared. A stock option has strike ₹1,000 and lot 500. After adjustment:",
+[
+"Strike ₹500, lot 1,000",
+"Strike ₹1,000, lot 1,000",
+"Strike ₹500, lot 500",
+"Strike ₹2,000, lot 250"
+],
+0,
+"Bonus A:B gives factor (A+B)/B = 2. New strike = old ÷ 2. New lot = old × 2."
+],
+[
+"A stock split of 5:1 (face value ₹10 to ₹2). An option strike of ₹2,500 becomes:",
+[
+"₹500",
+"₹2,500",
+"₹12,500",
+"₹2,000"
+],
+0,
+"Split A:B gives factor A/B = 5. Strike ÷ 5 = 500, and the lot is multiplied by 5."
+],
+[
+"A dividend is treated as 'extraordinary' and the option strike price is adjusted when it is:",
+[
+"At or above 2% of the stock's market price",
+"Above 10% of face value",
+"Above 5% of the market price",
+"Any dividend at all"
+],
+0,
+"Below 2% is ordinary, with no adjustment. Above it, the full dividend is reduced from strikes."
+],
+[
+"Stamp duty on equity FUTURES is charged on:",
+[
+"Buyers, at 0.002%",
+"Sellers, at 0.05%",
+"Buyers, at 0.003% of premium",
+"Both sides, at 0.1%"
+],
+0,
+"Options buyers pay 0.003% on premium. STT on a futures sale is 0.05% (seller)."
+],
+[
+"GST on derivatives trades is charged at 18% on:",
+[
+"Brokerage plus transaction charges",
+"The full contract value",
+"STT",
+"The option premium"
+],
+0,
+"STT and GST both go to the Central government."
+],
+[
+"Brokers offering algo trading must get their algo system audited:",
+[
+"Every six months by a certified system auditor",
+"Once a year",
+"Once every three years",
+"Only when SEBI asks"
+],
+0,
+"All algo orders must go through broker servers located in India."
+],
+[
+"A retail investor's self-built algo must be registered with the exchange (through the broker) when it exceeds:",
+[
+"10 orders per second",
+"1 order per second",
+"100 orders per second",
+"Never, retail algos are exempt"
+],
+0,
+"At 10 OPS or below, registration is not needed and a generic algo ID is used."
+],
+[
+"A 'black box' algo provider must:",
+[
+"Register as a Research Analyst and keep a research report for each algo",
+"Disclose the full logic to every user",
+"Register as a stock broker",
+"Nothing, black box algos are banned"
+],
+0,
+"White box (execution) algos have disclosed logic and need no registration."
+],
+[
+"A technical glitch at a broker is one that lasts at least:",
+[
+"5 minutes, and must be reported to the exchange and clients within 2 hours",
+"1 minute, reported within 24 hours",
+"30 minutes, reported within 1 week",
+"1 hour, no reporting needed"
+],
+0,
+"A preliminary report is due T+1, and the RCA within 14 days. This applies to brokers with more than 10,000 clients."
+]
+];
+const DUR=42*60;let ord,cur,left,tick,submitted,when,viewing=false;
+const K='n8m5cur',KH='n8m5hist';
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const save=()=>{if(!viewing)ls.set(K,{ord,cur,left,submitted,when})};
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const L='ABCD';
+function uiMode(){$('sub').classList.toggle('hide',submitted);$('again').classList.toggle('hide',!submitted);$('mk').classList.toggle('hide',submitted);$('clr').classList.toggle('hide',submitted);$('resView').classList.toggle('hide',!submitted)}
+function start(){viewing=false;ord=shuffle(Q.map((_,i)=>i)).slice(0,Q.length).map(i=>({i,map:shuffle([0,1,2,3]),a:null,m:false}));cur=0;left=DUR;submitted=false;when=Date.now();
+ uiMode();runTimer();save();show();drawHist()}
+function runTimer(){clearInterval(tick);if(submitted)return showTime();tick=setInterval(()=>{left--;showTime();if(left%5===0)save();if(left<=0){clearInterval(tick);submit()}},1000);showTime()}
+function showTime(){const m=Math.floor(Math.max(left,0)/60),s=Math.max(left,0)%60;$('tm').textContent=submitted?'Done':`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;$('tm').classList.toggle('low',!submitted&&left<300)}
+function show(){const o=ord[cur],q=Q[o.i];
+ $('qn').textContent=`Question ${cur+1} of ${ord.length}`;$('qt').textContent=q[0];
+ $('opts').innerHTML=o.map.map((oi,k)=>{let c='';if(submitted){if(oi===q[2])c=' right';else if(o.a===oi)c=' wrong'}
+  return `<button class="opt${c}" data-oi="${oi}" aria-pressed="${o.a===oi}" ${submitted?'disabled':''}><b>${L[k]}</b><span>${esc(q[1][oi])}</span></button>`}).join('');
+ $('why').innerHTML=submitted?`<div class="why"><b>${o.a===null?'Skipped (0)':o.a===q[2]?'Correct (+1)':'Wrong (−0.25)'}</b> · ${o.a!==null&&o.a!==q[2]?`Your answer: ${esc(q[1][o.a])}. `:''}Correct: ${esc(q[1][q[2]])}. ${esc(q[3])}</div>`:'';
+ $('mk').setAttribute('aria-pressed',o.m);$('next').textContent=submitted?'Next':'Save & next';drawGrid()}
+function drawGrid(){$('grid').innerHTML=ord.map((o,n)=>{let c=[];if(submitted){if(o.a!==null)c.push(o.a===Q[o.i][2]?'r':'w')}else{if(o.a!==null)c.push('a');if(o.m)c.push('m')}if(n===cur)c.push('c');
+ return `<button class="${c.join(' ')}" data-n="${n}" aria-label="Question ${n+1}">${n+1}</button>`}).join('');
+ const a=ord.filter(o=>o.a!==null).length,m=ord.filter(o=>o.m).length;$('cnt').textContent=submitted?'':`Answered ${a} · Not answered ${ord.length-a} · Marked ${m}`}
+$('opts').onclick=e=>{const b=e.target.closest('button');if(!b||submitted)return;ord[cur].a=+b.dataset.oi;save();show()};
+$('clr').onclick=()=>{if(!submitted){ord[cur].a=null;save();show()}};
+$('mk').onclick=()=>{if(!submitted){ord[cur].m=!ord[cur].m;save();show()}};
+$('prev').onclick=()=>{if(cur>0){cur--;save();show()}};
+$('next').onclick=()=>{if(cur<ord.length-1){cur++;save();show()}};
+$('grid').onclick=e=>{const b=e.target.closest('button');if(!b)return;cur=+b.dataset.n;save();show()};
+$('sub').onclick=()=>{const a=ord.filter(o=>o.a!==null).length,m=ord.filter(o=>o.m).length;$('dlgTxt').textContent=`You answered ${a} of ${ord.length}. ${ord.length-a} unanswered${m?`, ${m} marked for review`:''}. Answers can't be changed after submitting.`;$('dlg').classList.remove('hide');$('yes').focus()};
+$('no').onclick=()=>$('dlg').classList.add('hide');
+$('yes').onclick=()=>{$('dlg').classList.add('hide');submit()};
+$('again').onclick=start;
+const tally=o=>{let r=0,w=0,s=0;for(const x of o){if(x.a===null)s++;else if(x.a===Q[x.i][2])r++;else w++}return{r,w,s,sc:r-w*0.25}};
+const fmtW=w=>new Date(w).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'});
+function result(){const t=tally(ord),pct=t.sc/ord.length*100,used=DUR-Math.max(left,0);
+ $('res').innerHTML=[[t.sc.toFixed(2).replace(/\.00$/,''),'score out of '+ord.length],[pct.toFixed(1)+'%','percentage'],[`${t.r} / ${t.w} / ${t.s}`,'right / wrong / skipped'],[`${Math.floor(used/60)}m ${used%60}s`,'time used']].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+ $('verdict').textContent=(viewing?'Reviewing attempt of '+fmtW(when)+' · ':'')+(pct>=90?'Excellent. This is 90%+ territory.':pct>=60?`Pass. Gap to 90%: ${Math.ceil(ord.length*0.9-t.sc)} more marks. Review the red ones.`:'Below 60%. Re-read Chapter 6 on the red topics, then try a new attempt.')}
+function submit(){clearInterval(tick);submitted=true;save();
+ const h=ls.get(KH,[]);if(!h.some(x=>x.when===when)){const tt=tally(ord);h.unshift({ord,left,when,pct:tt.sc/ord.length*100,r:tt.r,w:tt.w,s:tt.s});ls.set(KH,h.slice(0,20))}
+ uiMode();cur=0;showTime();result();show();drawHist();$('resView').scrollIntoView({behavior:'smooth'})}
+function drawHist(){const h=ls.get(KH,[]);$('hist').innerHTML=h.length?h.map((x,n)=>{const t=tally(x.ord);return `<tr><td>${fmtW(x.when)}</td><td>${t.sc.toFixed(2).replace(/\.00$/,'')} / ${x.ord.length}</td><td>${(t.sc/x.ord.length*100).toFixed(1)}%</td><td>${t.r} / ${t.w} / ${t.s}</td><td><button class="btn alt" data-h="${n}">Review answers</button></td></tr>`}).join(''):'<tr><td colspan="5">No finished attempts yet. Each one you submit is saved here with your answers.</td></tr>'}
+$('hist').onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=ls.get(KH,[])[+b.dataset.h];if(!x)return;
+ clearInterval(tick);viewing=true;ord=x.ord;left=x.left;when=x.when;submitted=true;cur=0;uiMode();showTime();result();show();window.scrollTo({top:0,behavior:'smooth'})};
+{const c=ls.get(K,null);if(c&&Array.isArray(c.ord)&&c.ord.every(o=>Q[o.i])){({ord,cur,left,submitted,when}=c);when=when||Date.now();uiMode();runTimer();if(submitted)result();show();drawHist()}else start()}
+}
+</script>
+</body>
+</html>
